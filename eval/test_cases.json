@@ -1,0 +1,217 @@
+[
+  {
+    "id": "KW-01",
+    "type": "keyword",
+    "question": "Mô hình UniNER-7B và UniNER-13B sử dụng phương pháp huấn luyện nào và đạt điểm F1 trung bình bao nhiêu trên tập đánh giá zero-shot?",
+    "ground_truth": [
+      {
+        "source": "paper_ner.pdf",
+        "pages": [2, 6, 7],
+        "section": "Targeted distillation / Experiments"
+      }
+    ]
+  },
+  {
+    "id": "KW-02",
+    "type": "keyword",
+    "question": "Trong thực nghiệm LoRA trên RoBERTa (GLUE benchmark), tham số rank rq, rv và hệ số tỷ lệ alpha được thiết lập bằng bao nhiêu?",
+    "ground_truth": [
+      {
+        "source": "paper_lora.pdf",
+        "pages": [4, 19],
+        "section": "4.1 / D.2 RoBERTa"
+      }
+    ]
+  },
+  {
+    "id": "KW-03",
+    "type": "keyword",
+    "question": "Kiến trúc RAG của Lewis et al. sử dụng thành phần retriever và generator nào, với bao nhiêu tham số ở generator?",
+    "ground_truth": [
+      {
+        "source": "paper_rag.pdf",
+        "pages": [2, 3],
+        "section": "2.2 Retriever: DPR / 2.3 Generator: BART"
+      }
+    ]
+  },
+  {
+    "id": "KW-04",
+    "type": "keyword",
+    "question": "Bộ dữ liệu UniversalNER benchmark dùng để đánh giá trong paper_ner.pdf gồm bao nhiêu datasets và trải trên bao nhiêu lĩnh vực?",
+    "ground_truth": [
+      {
+        "source": "paper_ner.pdf",
+        "pages": [1, 2],
+        "section": "Abstract / Introduction"
+      }
+    ]
+  },
+  {
+    "id": "KW-05",
+    "type": "keyword",
+    "question": "Trên bảng đánh giá out-of-domain (Table 3) của paper_ner.pdf, điểm F1 trung bình của UniNER-7B và UniNER-13B ở thiết lập zero-shot là bao nhiêu?",
+    "ground_truth": [
+      {
+        "source": "paper_ner.pdf",
+        "pages": [8],
+        "section": "5.3 / Out-of-domain evaluation"
+      }
+    ]
+  },
+  {
+    "id": "SEM-01",
+    "type": "semantic",
+    "question": "Làm thế nào kiến trúc RAG giảm thiểu tình trạng mô hình tự bịa đặt thông tin sai thực tế (hallucinate) và cập nhật kiến thức mới?",
+    "ground_truth": [
+      {
+        "source": "paper_rag.pdf",
+        "pages": [1, 7, 8, 10],
+        "section": "Abstract / 4.3 / Broader Impact"
+      }
+    ]
+  },
+  {
+    "id": "SEM-02",
+    "type": "semantic",
+    "question": "Cơ chế lấy mẫu âm theo tần suất (negative sampling) giúp ích gì cho khả năng nhận diện thực thể trong UniversalNER?",
+    "ground_truth": [
+      {
+        "source": "paper_ner.pdf",
+        "pages": [4, 5, 8],
+        "section": "3.2 Instruction Tuning / 5.4 Analysis"
+      }
+    ]
+  },
+  {
+    "id": "SEM-03",
+    "type": "semantic",
+    "question": "Tại sao việc đóng băng trọng số gốc và chỉ cập nhật ma trận hạng thấp trong LoRA lại tiết kiệm bộ nhớ GPU và không gây thêm độ trễ khi suy luận?",
+    "ground_truth": [
+      {
+        "source": "paper_lora.pdf",
+        "pages": [1, 2, 3, 4],
+        "section": "1 Introduction / 4.1 Low-Rank-Parametrized Update Matrices"
+      }
+    ]
+  },
+  {
+    "id": "SEM-04",
+    "type": "semantic",
+    "question": "Sự khác biệt giữa hai mô hình RAG-Sequence và RAG-Token trong cách sử dụng tài liệu truy xuất và giải mã (decoding) là gì?",
+    "ground_truth": [
+      {
+        "source": "paper_rag.pdf",
+        "pages": [3, 4],
+        "section": "2.1 Models / 2.5 Decoding"
+      }
+    ]
+  },
+  {
+    "id": "SEM-05",
+    "type": "semantic",
+    "question": "UniversalNER định dạng dữ liệu huấn luyện theo hội thoại (conversation-style) và xử lý xung đột định nghĩa nhãn giữa nhiều bộ dữ liệu như thế nào?",
+    "ground_truth": [
+      {
+        "source": "paper_ner.pdf",
+        "pages": [4, 5],
+        "section": "3.2 Instruction Tuning"
+      }
+    ]
+  },
+  {
+    "id": "SYN-01",
+    "type": "synthesis_comparison",
+    "question": "So sánh cách thức cập nhật kiến thức mới và chuyển đổi tác vụ giữa LoRA và kiến trúc RAG.",
+    "ground_truth": [
+      {
+        "source": "paper_lora.pdf",
+        "pages": [1, 2, 4],
+        "section": "Introduction / Our Method"
+      },
+      {
+        "source": "paper_rag.pdf",
+        "pages": [1, 8, 10],
+        "section": "Abstract / Index Replacement / Broader Impact"
+      }
+    ]
+  },
+  {
+    "id": "SYN-02",
+    "type": "synthesis_comparison",
+    "question": "So sánh phương pháp thích nghi mô hình của UniversalNER (targeted distillation) và LoRA về mục tiêu huấn luyện và phạm vi cập nhật tham số.",
+    "ground_truth": [
+      {
+        "source": "paper_ner.pdf",
+        "pages": [2, 3, 6],
+        "section": "Introduction / Mission-Focused Instruction Tuning"
+      },
+      {
+        "source": "paper_lora.pdf",
+        "pages": [1, 3, 4],
+        "section": "Abstract / Problem Statement / Our Method"
+      }
+    ]
+  },
+  {
+    "id": "SYN-03",
+    "type": "synthesis_comparison",
+    "question": "So sánh cách xử lý thông tin ngoài miền huấn luyện hoặc kiến thức mới giữa UniversalNER và RAG.",
+    "ground_truth": [
+      {
+        "source": "paper_ner.pdf",
+        "pages": [2, 8],
+        "section": "Introduction / Out-of-domain evaluation"
+      },
+      {
+        "source": "paper_rag.pdf",
+        "pages": [1, 8],
+        "section": "Abstract / 4.3"
+      }
+    ]
+  },
+  {
+    "id": "SYN-04",
+    "type": "synthesis",
+    "question": "Tổng hợp các nhận định về chi phí suy luận (inference latency / runtime) và tài nguyên bộ nhớ được đề cập trong các tài liệu.",
+    "ground_truth": [
+      {
+        "source": "paper_lora.pdf",
+        "pages": [1, 4, 5],
+        "section": "Abstract / No Additional Inference Latency"
+      },
+      {
+        "source": "paper_rag.pdf",
+        "pages": [4, 8],
+        "section": "2.4 Training / Effect of Retrieving more documents"
+      },
+      {
+        "source": "paper_ner.pdf",
+        "pages": [1, 7],
+        "section": "Abstract / Experiments"
+      }
+    ]
+  },
+  {
+    "id": "SYN-05",
+    "type": "synthesis",
+    "question": "Các tài liệu sử dụng những mô hình nền tảng (backbone models) nào cho các thí nghiệm chính?",
+    "ground_truth": [
+      {
+        "source": "paper_ner.pdf",
+        "pages": [6],
+        "section": "5.1 Experimental Settings"
+      },
+      {
+        "source": "paper_rag.pdf",
+        "pages": [3],
+        "section": "2.2 Retriever: DPR / 2.3 Generator: BART"
+      },
+      {
+        "source": "paper_lora.pdf",
+        "pages": [1, 6, 8],
+        "section": "Abstract / Experiments"
+      }
+    ]
+  }
+]

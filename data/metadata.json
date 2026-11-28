@@ -1,0 +1,34 @@
+{
+  "paper_ner.pdf": {
+    "title": "UniversalNER: Targeted Distillation from Large Language Models for Open Named Entity Recognition",
+    "authors": "Zhou et al.",
+    "year": "2024",
+    "venue": "ICLR 2024",
+    "document_type": "Paper",
+    "doi_url": "https://arxiv.org/abs/2308.03279"
+  },
+  "paper_lora.pdf": {
+    "title": "LoRA: Low-Rank Adaptation of Large Language Models",
+    "authors": "Hu et al.",
+    "year": "2022",
+    "venue": "ICLR 2022",
+    "document_type": "Paper",
+    "doi_url": "https://arxiv.org/abs/2106.09685"
+  },
+  "paper_rag.pdf": {
+    "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+    "authors": "Lewis et al.",
+    "year": "2020",
+    "venue": "NeurIPS 2020",
+    "document_type": "Paper",
+    "doi_url": "https://arxiv.org/abs/2005.11401"
+  },
+  "Big-data-concepts-technology-and-architecture.pdf": {
+    "title": "Big-data-concepts-technology-and-architecture",
+    "authors": "Unknown",
+    "year": "2024",
+    "venue": "arXiv",
+    "document_type": "Paper",
+    "doi_url": "https://arxiv.org/"
+  }
+}

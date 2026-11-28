@@ -1,0 +1,102 @@
+{
+  "summaries": {
+    "recursive": {
+      "strategy": "recursive",
+      "total_chunks": 370,
+      "Precision@3": 0.4444,
+      "Recall@3": 0.484,
+      "Hit@3": 0.8667,
+      "MRR": 0.7111,
+      "nDCG@3": 0.553,
+      "Avg_Latency_ms": 36.62,
+      "Avg_Context_Tokens_Est": 567.7
+    },
+    "fixed": {
+      "strategy": "fixed",
+      "total_chunks": 343,
+      "Precision@3": 0.4,
+      "Recall@3": 0.4333,
+      "Hit@3": 0.8,
+      "MRR": 0.6111,
+      "nDCG@3": 0.4796,
+      "Avg_Latency_ms": 41.53,
+      "Avg_Context_Tokens_Est": 563.3
+    }
+  },
+  "qualitative_highlights": {
+    "best_case_recursive": {
+      "id": "KW-03",
+      "question": "Kiến trúc RAG của Lewis et al. sử dụng thành phần retriever và generator nào, với bao nhiêu tham số ở generator?",
+      "P@3": 1.0,
+      "R@3": 1.0,
+      "MRR": 1.0,
+      "retrieved": [
+        {
+          "source": "paper_rag.pdf",
+          "page": 3,
+          "section": "2.1 Models",
+          "rrf_score": 0.03252,
+          "relevant": true
+        },
+        {
+          "source": "paper_rag.pdf",
+          "page": 3,
+          "section": "2.1 Models",
+          "rrf_score": 0.03202,
+          "relevant": true
+        },
+        {
+          "source": "paper_rag.pdf",
+          "page": 2,
+          "section": "2 Methods",
+          "rrf_score": 0.03058,
+          "relevant": true
+        }
+      ]
+    },
+    "weakest_or_failure_case_recursive": {
+      "id": "KW-02",
+      "question": "Trong thực nghiệm LoRA trên RoBERTa (GLUE benchmark), tham số rank rq, rv và hệ số tỷ lệ alpha được thiết lập bằng bao nhiêu?",
+      "P@3": 0.0,
+      "R@3": 0.0,
+      "MRR": 0.0,
+      "retrieved": [
+        {
+          "source": "paper_lora.pdf",
+          "page": 20,
+          "section": "Method",
+          "rrf_score": 0.0308,
+          "relevant": false
+        },
+        {
+          "source": "paper_lora.pdf",
+          "page": 24,
+          "section": "2 Learning Rate",
+          "rrf_score": 0.01639,
+          "relevant": false
+        },
+        {
+          "source": "paper_lora.pdf",
+          "page": 23,
+          "section": "Method",
+          "rrf_score": 0.01639,
+          "relevant": false
+        }
+      ]
+    },
+    "largest_strategy_difference": {
+      "id": "SYN-02",
+      "question": "So sánh phương pháp thích nghi mô hình của UniversalNER (targeted distillation) và LoRA về mục tiêu huấn luyện và phạm vi cập nhật tham số.",
+      "recursive": {
+        "P@3": 0.0,
+        "R@3": 0.0,
+        "MRR": 0.0
+      },
+      "fixed": {
+        "P@3": 0.333,
+        "R@3": 0.167,
+        "MRR": 1.0
+      }
+    }
+  }
+}
