@@ -10,8 +10,8 @@
       "Hit@3": 0.8667,
       "MRR": 0.7111,
       "nDCG@3": 0.5578,
-      "Avg_Latency_ms": 72.98,
-      "Avg_Context_Tokens_Est": 580.1
+      "Avg_Latency_ms": 29.7,
+      "Avg_Context_Tokens_Est": 582.5
     },
     "fixed": {
       "strategy": "fixed",
@@ -23,8 +23,8 @@
       "Hit@3": 0.8,
       "MRR": 0.6111,
       "nDCG@3": 0.4796,
-      "Avg_Latency_ms": 33.99,
-      "Avg_Context_Tokens_Est": 589.9
+      "Avg_Latency_ms": 29.89,
+      "Avg_Context_Tokens_Est": 590.7
     },
     "semantic": {
       "strategy": "semantic",
@@ -36,8 +36,8 @@
       "Hit@3": 0.7333,
       "MRR": 0.5222,
       "nDCG@3": 0.4122,
-      "Avg_Latency_ms": 41.74,
-      "Avg_Context_Tokens_Est": 504.2
+      "Avg_Latency_ms": 30.35,
+      "Avg_Context_Tokens_Est": 505.0
     }
   },
   "retrieval_mode_summaries": {
@@ -51,7 +51,7 @@
       "Hit@3": 0.8,
       "MRR": 0.6333,
       "nDCG@3": 0.5939,
-      "Avg_Latency_ms": 10.09,
+      "Avg_Latency_ms": 7.5,
       "Avg_Context_Tokens_Est": 581.5
     },
     "semantic": {
@@ -64,8 +64,8 @@
       "Hit@3": 0.6,
       "MRR": 0.4889,
       "nDCG@3": 0.3844,
-      "Avg_Latency_ms": 30.43,
-      "Avg_Context_Tokens_Est": 576.8
+      "Avg_Latency_ms": 22.46,
+      "Avg_Context_Tokens_Est": 579.2
     },
     "hybrid": {
       "strategy": "recursive",
@@ -77,8 +77,8 @@
       "Hit@3": 0.8667,
       "MRR": 0.7111,
       "nDCG@3": 0.5578,
-      "Avg_Latency_ms": 52.64,
-      "Avg_Context_Tokens_Est": 580.1
+      "Avg_Latency_ms": 29.08,
+      "Avg_Context_Tokens_Est": 582.5
     }
   },
   "qualitative_highlights": {

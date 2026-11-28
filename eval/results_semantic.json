@@ -9,8 +9,8 @@
     "Hit@3": 0.7333,
     "MRR": 0.5222,
     "nDCG@3": 0.4122,
-    "Avg_Latency_ms": 41.74,
-    "Avg_Context_Tokens_Est": 504.2
+    "Avg_Latency_ms": 30.35,
+    "Avg_Context_Tokens_Est": 505.0
   },
   "details": [
     {
@@ -503,7 +503,7 @@
       "Hit@3": 1.0,
       "MRR": 0.333,
       "nDCG@3": 0.235,
-      "context_tokens_est": 412,
+      "context_tokens_est": 424,
       "retrieved": [
         {
           "chunk_id": 1121,

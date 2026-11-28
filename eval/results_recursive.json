@@ -9,8 +9,8 @@
     "Hit@3": 0.8667,
     "MRR": 0.7111,
     "nDCG@3": 0.5578,
-    "Avg_Latency_ms": 72.98,
-    "Avg_Context_Tokens_Est": 580.1
+    "Avg_Latency_ms": 29.7,
+    "Avg_Context_Tokens_Est": 582.5
   },
   "details": [
     {
@@ -503,7 +503,7 @@
       "Hit@3": 0.0,
       "MRR": 0.0,
       "nDCG@3": 0.0,
-      "context_tokens_est": 525,
+      "context_tokens_est": 549,
       "retrieved": [
         {
           "chunk_id": 816,
@@ -540,7 +540,7 @@
       "Hit@3": 1.0,
       "MRR": 1.0,
       "nDCG@3": 0.469,
-      "context_tokens_est": 466,
+      "context_tokens_est": 477,
       "retrieved": [
         {
           "chunk_id": 1240,
