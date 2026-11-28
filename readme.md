@@ -15,9 +15,9 @@ research_assistant_rag/
 └── requirements.txt
 
 #Cac buoc cai dat
-1. Cd vao thu muc research_assistant_rag
+#1. Cd vao thu muc research_assistant_rag
 
-2. Cai dat python v3.12
+#2. Cai dat python v3.12
     + truong hop da cai python phien ban khac
     # 1. Thoát và xóa môi trường ảo Python 3.15 cũ
     deactivate

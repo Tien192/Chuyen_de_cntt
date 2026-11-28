@@ -1,26 +1,84 @@
 {
-  "summaries": {
+  "chunking_summaries": {
     "recursive": {
       "strategy": "recursive",
-      "total_chunks": 370,
+      "retrieval_mode": "hybrid",
+      "total_chunks": 1431,
+      "avg_chunk_len": 634.41,
       "Precision@3": 0.4444,
-      "Recall@3": 0.484,
+      "Recall@3": 0.5078,
       "Hit@3": 0.8667,
       "MRR": 0.7111,
-      "nDCG@3": 0.553,
-      "Avg_Latency_ms": 36.62,
-      "Avg_Context_Tokens_Est": 567.7
+      "nDCG@3": 0.5578,
+      "Avg_Latency_ms": 34.47,
+      "Avg_Context_Tokens_Est": 580.1
     },
     "fixed": {
       "strategy": "fixed",
-      "total_chunks": 343,
+      "retrieval_mode": "hybrid",
+      "total_chunks": 1314,
+      "avg_chunk_len": 689.51,
       "Precision@3": 0.4,
       "Recall@3": 0.4333,
       "Hit@3": 0.8,
       "MRR": 0.6111,
       "nDCG@3": 0.4796,
-      "Avg_Latency_ms": 41.53,
-      "Avg_Context_Tokens_Est": 563.3
+      "Avg_Latency_ms": 35.83,
+      "Avg_Context_Tokens_Est": 589.9
+    },
+    "semantic": {
+      "strategy": "semantic",
+      "retrieval_mode": "hybrid",
+      "total_chunks": 1530,
+      "avg_chunk_len": 516.7,
+      "Precision@3": 0.3778,
+      "Recall@3": 0.3617,
+      "Hit@3": 0.7333,
+      "MRR": 0.5222,
+      "nDCG@3": 0.4122,
+      "Avg_Latency_ms": 36.05,
+      "Avg_Context_Tokens_Est": 504.2
+    }
+  },
+  "retrieval_mode_summaries": {
+    "keyword": {
+      "strategy": "recursive",
+      "retrieval_mode": "keyword",
+      "total_chunks": 1431,
+      "avg_chunk_len": 634.41,
+      "Precision@3": 0.4889,
+      "Recall@3": 0.55,
+      "Hit@3": 0.8,
+      "MRR": 0.6333,
+      "nDCG@3": 0.5939,
+      "Avg_Latency_ms": 7.91,
+      "Avg_Context_Tokens_Est": 581.5
+    },
+    "semantic": {
+      "strategy": "recursive",
+      "retrieval_mode": "semantic",
+      "total_chunks": 1431,
+      "avg_chunk_len": 634.41,
+      "Precision@3": 0.3333,
+      "Recall@3": 0.3022,
+      "Hit@3": 0.6,
+      "MRR": 0.4889,
+      "nDCG@3": 0.3844,
+      "Avg_Latency_ms": 26.36,
+      "Avg_Context_Tokens_Est": 576.8
+    },
+    "hybrid": {
+      "strategy": "recursive",
+      "retrieval_mode": "hybrid",
+      "total_chunks": 1431,
+      "avg_chunk_len": 634.41,
+      "Precision@3": 0.4444,
+      "Recall@3": 0.5078,
+      "Hit@3": 0.8667,
+      "MRR": 0.7111,
+      "nDCG@3": 0.5578,
+      "Avg_Latency_ms": 34.99,
+      "Avg_Context_Tokens_Est": 580.1
     }
   },
   "qualitative_highlights": {
@@ -32,70 +90,81 @@
       "MRR": 1.0,
       "retrieved": [
         {
+          "chunk_id": 1329,
           "source": "paper_rag.pdf",
           "page": 3,
           "section": "2.1 Models",
-          "rrf_score": 0.03252,
+          "score": 0.03226,
           "relevant": true
         },
         {
+          "chunk_id": 1332,
           "source": "paper_rag.pdf",
           "page": 3,
           "section": "2.1 Models",
-          "rrf_score": 0.03202,
+          "score": 0.03178,
           "relevant": true
         },
         {
+          "chunk_id": 1327,
           "source": "paper_rag.pdf",
-          "page": 2,
-          "section": "2 Methods",
-          "rrf_score": 0.03058,
+          "page": 3,
+          "section": "2.1 Models",
+          "score": 0.03055,
           "relevant": true
         }
       ]
     },
     "weakest_or_failure_case_recursive": {
-      "id": "KW-02",
-      "question": "Trong thực nghiệm LoRA trên RoBERTa (GLUE benchmark), tham số rank rq, rv và hệ số tỷ lệ alpha được thiết lập bằng bao nhiêu?",
+      "id": "SYN-02",
+      "question": "So sánh phương pháp thích nghi mô hình của UniversalNER (targeted distillation) và LoRA về mục tiêu huấn luyện và phạm vi cập nhật tham số.",
       "P@3": 0.0,
       "R@3": 0.0,
       "MRR": 0.0,
       "retrieved": [
         {
-          "source": "paper_lora.pdf",
-          "page": 20,
-          "section": "Method",
-          "rrf_score": 0.0308,
+          "chunk_id": 1206,
+          "source": "paper_ner.pdf",
+          "page": 1,
+          "section": "ABSTRACT",
+          "score": 0.03279,
           "relevant": false
         },
         {
-          "source": "paper_lora.pdf",
-          "page": 24,
-          "section": "2 Learning Rate",
-          "rrf_score": 0.01639,
+          "chunk_id": 1237,
+          "source": "paper_ner.pdf",
+          "page": 5,
+          "section": "4 UNIVERSAL NER BENCHMARK",
+          "score": 0.032,
           "relevant": false
         },
         {
-          "source": "paper_lora.pdf",
-          "page": 23,
-          "section": "Method",
-          "rrf_score": 0.01639,
+          "chunk_id": 1204,
+          "source": "paper_ner.pdf",
+          "page": 1,
+          "section": "ABSTRACT",
+          "score": 0.03125,
           "relevant": false
         }
       ]
     },
     "largest_strategy_difference": {
-      "id": "SYN-02",
-      "question": "So sánh phương pháp thích nghi mô hình của UniversalNER (targeted distillation) và LoRA về mục tiêu huấn luyện và phạm vi cập nhật tham số.",
+      "id": "KW-04",
+      "question": "Bộ dữ liệu UniversalNER benchmark dùng để đánh giá trong paper_ner.pdf gồm bao nhiêu datasets và trải trên bao nhiêu lĩnh vực?",
       "recursive": {
-        "P@3": 0.0,
-        "R@3": 0.0,
-        "MRR": 0.0
+        "P@3": 0.667,
+        "R@3": 1.0,
+        "MRR": 1.0
       },
       "fixed": {
         "P@3": 0.333,
-        "R@3": 0.167,
-        "MRR": 1.0
+        "R@3": 0.5,
+        "MRR": 0.5
+      },
+      "semantic": {
+        "P@3": 0.0,
+        "R@3": 0.0,
+        "MRR": 0.0
       }
     }
   }

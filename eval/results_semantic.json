@@ -1,0 +1,572 @@
+{
+  "summary": {
+    "strategy": "semantic",
+    "retrieval_mode": "hybrid",
+    "total_chunks": 1530,
+    "avg_chunk_len": 516.7,
+    "Precision@3": 0.3778,
+    "Recall@3": 0.3617,
+    "Hit@3": 0.7333,
+    "MRR": 0.5222,
+    "nDCG@3": 0.4122,
+    "Avg_Latency_ms": 36.05,
+    "Avg_Context_Tokens_Est": 504.2
+  },
+  "details": [
+    {
+      "id": "KW-01",
+      "type": "keyword",
+      "question": "Mô hình UniNER-7B và UniNER-13B sử dụng phương pháp huấn luyện nào và đạt điểm F1 trung bình bao nhiêu trên tập đánh giá zero-shot?",
+      "P@3": 1.0,
+      "R@3": 1.0,
+      "Hit@3": 1.0,
+      "MRR": 1.0,
+      "nDCG@3": 1.0,
+      "context_tokens_est": 541,
+      "retrieved": [
+        {
+          "chunk_id": 1321,
+          "source": "paper_ner.pdf",
+          "page": 7,
+          "section": "86.69 AnatEM",
+          "score": 0.03252,
+          "relevant": true
+        },
+        {
+          "chunk_id": 1316,
+          "source": "paper_ner.pdf",
+          "page": 7,
+          "section": "86.69 AnatEM",
+          "score": 0.03252,
+          "relevant": true
+        },
+        {
+          "chunk_id": 1322,
+          "source": "paper_ner.pdf",
+          "page": 7,
+          "section": "86.69 AnatEM",
+          "score": 0.01587,
+          "relevant": true
+        }
+      ]
+    },
+    {
+      "id": "KW-02",
+      "type": "keyword",
+      "question": "Trong thực nghiệm LoRA trên RoBERTa (GLUE benchmark), tham số rank rq, rv và hệ số tỷ lệ alpha được thiết lập bằng bao nhiêu?",
+      "P@3": 0.333,
+      "R@3": 0.5,
+      "Hit@3": 1.0,
+      "MRR": 0.333,
+      "nDCG@3": 0.307,
+      "context_tokens_est": 553,
+      "retrieved": [
+        {
+          "chunk_id": 1247,
+          "source": "paper_lora.pdf",
+          "page": 20,
+          "section": "Method",
+          "score": 0.03252,
+          "relevant": false
+        },
+        {
+          "chunk_id": 1161,
+          "source": "paper_lora.pdf",
+          "page": 7,
+          "section": "2.47 GPT-2 M (AdapterL)*",
+          "score": 0.03151,
+          "relevant": false
+        },
+        {
+          "chunk_id": 1242,
+          "source": "paper_lora.pdf",
+          "page": 19,
+          "section": "Method",
+          "score": 0.01639,
+          "relevant": true
+        }
+      ]
+    },
+    {
+      "id": "KW-03",
+      "type": "keyword",
+      "question": "Kiến trúc RAG của Lewis et al. sử dụng thành phần retriever và generator nào, với bao nhiêu tham số ở generator?",
+      "P@3": 1.0,
+      "R@3": 1.0,
+      "Hit@3": 1.0,
+      "MRR": 1.0,
+      "nDCG@3": 1.307,
+      "context_tokens_est": 418,
+      "retrieved": [
+        {
+          "chunk_id": 1417,
+          "source": "paper_rag.pdf",
+          "page": 3,
+          "section": "2.1 Models",
+          "score": 0.03151,
+          "relevant": true
+        },
+        {
+          "chunk_id": 1413,
+          "source": "paper_rag.pdf",
+          "page": 3,
+          "section": "2.1 Models",
+          "score": 0.03101,
+          "relevant": true
+        },
+        {
+          "chunk_id": 1415,
+          "source": "paper_rag.pdf",
+          "page": 3,
+          "section": "2.1 Models",
+          "score": 0.03083,
+          "relevant": true
+        }
+      ]
+    },
+    {
+      "id": "KW-04",
+      "type": "keyword",
+      "question": "Bộ dữ liệu UniversalNER benchmark dùng để đánh giá trong paper_ner.pdf gồm bao nhiêu datasets và trải trên bao nhiêu lĩnh vực?",
+      "P@3": 0.0,
+      "R@3": 0.0,
+      "Hit@3": 0.0,
+      "MRR": 0.0,
+      "nDCG@3": 0.0,
+      "context_tokens_est": 455,
+      "retrieved": [
+        {
+          "chunk_id": 1309,
+          "source": "paper_ner.pdf",
+          "page": 5,
+          "section": "4 UNIVERSAL NER BENCHMARK",
+          "score": 0.03175,
+          "relevant": false
+        },
+        {
+          "chunk_id": 1306,
+          "source": "paper_ner.pdf",
+          "page": 5,
+          "section": "4 UNIVERSAL NER BENCHMARK",
+          "score": 0.03078,
+          "relevant": false
+        },
+        {
+          "chunk_id": 1234,
+          "source": "paper_lora.pdf",
+          "page": 18,
+          "section": "D.1 ROBERTA",
+          "score": 0.03077,
+          "relevant": false
+        }
+      ]
+    },
+    {
+      "id": "KW-05",
+      "type": "keyword",
+      "question": "Trên bảng đánh giá out-of-domain (Table 3) của paper_ner.pdf, điểm F1 trung bình của UniNER-7B và UniNER-13B ở thiết lập zero-shot là bao nhiêu?",
+      "P@3": 0.0,
+      "R@3": 0.0,
+      "Hit@3": 0.0,
+      "MRR": 0.0,
+      "nDCG@3": 0.0,
+      "context_tokens_est": 541,
+      "retrieved": [
+        {
+          "chunk_id": 1316,
+          "source": "paper_ner.pdf",
+          "page": 7,
+          "section": "86.69 AnatEM",
+          "score": 0.03252,
+          "relevant": false
+        },
+        {
+          "chunk_id": 1321,
+          "source": "paper_ner.pdf",
+          "page": 7,
+          "section": "86.69 AnatEM",
+          "score": 0.03175,
+          "relevant": false
+        },
+        {
+          "chunk_id": 1322,
+          "source": "paper_ner.pdf",
+          "page": 7,
+          "section": "86.69 AnatEM",
+          "score": 0.01639,
+          "relevant": false
+        }
+      ]
+    },
+    {
+      "id": "SEM-01",
+      "type": "semantic",
+      "question": "Làm thế nào kiến trúc RAG giảm thiểu tình trạng mô hình tự bịa đặt thông tin sai thực tế (hallucinate) và cập nhật kiến thức mới?",
+      "P@3": 0.333,
+      "R@3": 0.25,
+      "Hit@3": 1.0,
+      "MRR": 1.0,
+      "nDCG@3": 0.469,
+      "context_tokens_est": 626,
+      "retrieved": [
+        {
+          "chunk_id": 1450,
+          "source": "paper_rag.pdf",
+          "page": 8,
+          "section": "91.6 RAG-Sequence-BM25",
+          "score": 0.03083,
+          "relevant": true
+        },
+        {
+          "chunk_id": 1410,
+          "source": "paper_rag.pdf",
+          "page": 2,
+          "section": "2 Methods",
+          "score": 0.01639,
+          "relevant": false
+        },
+        {
+          "chunk_id": 1434,
+          "source": "paper_rag.pdf",
+          "page": 6,
+          "section": "46.8 DPR [26]",
+          "score": 0.01639,
+          "relevant": false
+        }
+      ]
+    },
+    {
+      "id": "SEM-02",
+      "type": "semantic",
+      "question": "Cơ chế lấy mẫu âm theo tần suất (negative sampling) giúp ích gì cho khả năng nhận diện thực thể trong UniversalNER?",
+      "P@3": 0.667,
+      "R@3": 0.667,
+      "Hit@3": 1.0,
+      "MRR": 1.0,
+      "nDCG@3": 0.765,
+      "context_tokens_est": 487,
+      "retrieved": [
+        {
+          "chunk_id": 1303,
+          "source": "paper_ner.pdf",
+          "page": 4,
+          "section": "3.2 INSTRUCTION TUNING",
+          "score": 0.03227,
+          "relevant": true
+        },
+        {
+          "chunk_id": 1327,
+          "source": "paper_ner.pdf",
+          "page": 8,
+          "section": "13.0 Vicuna-13B",
+          "score": 0.03226,
+          "relevant": true
+        },
+        {
+          "chunk_id": 1276,
+          "source": "paper_ner.pdf",
+          "page": 1,
+          "section": "ABSTRACT",
+          "score": 0.03102,
+          "relevant": false
+        }
+      ]
+    },
+    {
+      "id": "SEM-03",
+      "type": "semantic",
+      "question": "Tại sao việc đóng băng trọng số gốc và chỉ cập nhật ma trận hạng thấp trong LoRA lại tiết kiệm bộ nhớ GPU và không gây thêm độ trễ khi suy luận?",
+      "P@3": 0.333,
+      "R@3": 0.25,
+      "Hit@3": 1.0,
+      "MRR": 1.0,
+      "nDCG@3": 0.469,
+      "context_tokens_est": 523,
+      "retrieved": [
+        {
+          "chunk_id": 1116,
+          "source": "paper_lora.pdf",
+          "page": 1,
+          "section": "ABSTRACT",
+          "score": 0.03252,
+          "relevant": true
+        },
+        {
+          "chunk_id": 1250,
+          "source": "paper_lora.pdf",
+          "page": 21,
+          "section": "2 Warmup Tokens",
+          "score": 0.03008,
+          "relevant": false
+        },
+        {
+          "chunk_id": 1151,
+          "source": "paper_lora.pdf",
+          "page": 5,
+          "section": "4.2 APPLYING LORA TO TRANSFORMER",
+          "score": 0.01639,
+          "relevant": false
+        }
+      ]
+    },
+    {
+      "id": "SEM-04",
+      "type": "semantic",
+      "question": "Sự khác biệt giữa hai mô hình RAG-Sequence và RAG-Token trong cách sử dụng tài liệu truy xuất và giải mã (decoding) là gì?",
+      "P@3": 0.0,
+      "R@3": 0.0,
+      "Hit@3": 0.0,
+      "MRR": 0.0,
+      "nDCG@3": 0.0,
+      "context_tokens_est": 513,
+      "retrieved": [
+        {
+          "chunk_id": 1448,
+          "source": "paper_rag.pdf",
+          "page": 8,
+          "section": "91.6 RAG-Sequence-BM25",
+          "score": 0.03151,
+          "relevant": false
+        },
+        {
+          "chunk_id": 1450,
+          "source": "paper_rag.pdf",
+          "page": 8,
+          "section": "91.6 RAG-Sequence-BM25",
+          "score": 0.02986,
+          "relevant": false
+        },
+        {
+          "chunk_id": 1458,
+          "source": "paper_rag.pdf",
+          "page": 9,
+          "section": "6 Discussion",
+          "score": 0.01639,
+          "relevant": false
+        }
+      ]
+    },
+    {
+      "id": "SEM-05",
+      "type": "semantic",
+      "question": "UniversalNER định dạng dữ liệu huấn luyện theo hội thoại (conversation-style) và xử lý xung đột định nghĩa nhãn giữa nhiều bộ dữ liệu như thế nào?",
+      "P@3": 0.667,
+      "R@3": 1.0,
+      "Hit@3": 1.0,
+      "MRR": 0.5,
+      "nDCG@3": 0.693,
+      "context_tokens_est": 472,
+      "retrieved": [
+        {
+          "chunk_id": 1276,
+          "source": "paper_ner.pdf",
+          "page": 1,
+          "section": "ABSTRACT",
+          "score": 0.03178,
+          "relevant": false
+        },
+        {
+          "chunk_id": 1300,
+          "source": "paper_ner.pdf",
+          "page": 4,
+          "section": "3.2 INSTRUCTION TUNING",
+          "score": 0.01639,
+          "relevant": true
+        },
+        {
+          "chunk_id": 1304,
+          "source": "paper_ner.pdf",
+          "page": 5,
+          "section": "4 UNIVERSAL NER BENCHMARK",
+          "score": 0.01613,
+          "relevant": true
+        }
+      ]
+    },
+    {
+      "id": "SYN-01",
+      "type": "synthesis_comparison",
+      "question": "So sánh cách thức cập nhật kiến thức mới và chuyển đổi tác vụ giữa LoRA và kiến trúc RAG.",
+      "P@3": 0.333,
+      "R@3": 0.167,
+      "Hit@3": 1.0,
+      "MRR": 0.333,
+      "nDCG@3": 0.235,
+      "context_tokens_est": 598,
+      "retrieved": [
+        {
+          "chunk_id": 1250,
+          "source": "paper_lora.pdf",
+          "page": 21,
+          "section": "2 Warmup Tokens",
+          "score": 0.03077,
+          "relevant": false
+        },
+        {
+          "chunk_id": 1179,
+          "source": "paper_lora.pdf",
+          "page": 9,
+          "section": "7 UNDERSTANDING THE LOW-RANK UPDATES",
+          "score": 0.01639,
+          "relevant": false
+        },
+        {
+          "chunk_id": 1401,
+          "source": "paper_rag.pdf",
+          "page": 1,
+          "section": "Abstract",
+          "score": 0.01639,
+          "relevant": true
+        }
+      ]
+    },
+    {
+      "id": "SYN-02",
+      "type": "synthesis_comparison",
+      "question": "So sánh phương pháp thích nghi mô hình của UniversalNER (targeted distillation) và LoRA về mục tiêu huấn luyện và phạm vi cập nhật tham số.",
+      "P@3": 0.0,
+      "R@3": 0.0,
+      "Hit@3": 0.0,
+      "MRR": 0.0,
+      "nDCG@3": 0.0,
+      "context_tokens_est": 406,
+      "retrieved": [
+        {
+          "chunk_id": 1277,
+          "source": "paper_ner.pdf",
+          "page": 1,
+          "section": "ABSTRACT",
+          "score": 0.03227,
+          "relevant": false
+        },
+        {
+          "chunk_id": 1279,
+          "source": "paper_ner.pdf",
+          "page": 1,
+          "section": "ABSTRACT",
+          "score": 0.03154,
+          "relevant": false
+        },
+        {
+          "chunk_id": 1335,
+          "source": "paper_ner.pdf",
+          "page": 9,
+          "section": "47.5 UniNER-7B",
+          "score": 0.03126,
+          "relevant": false
+        }
+      ]
+    },
+    {
+      "id": "SYN-03",
+      "type": "synthesis_comparison",
+      "question": "So sánh cách xử lý thông tin ngoài miền huấn luyện hoặc kiến thức mới giữa UniversalNER và RAG.",
+      "P@3": 0.333,
+      "R@3": 0.25,
+      "Hit@3": 1.0,
+      "MRR": 0.333,
+      "nDCG@3": 0.235,
+      "context_tokens_est": 531,
+      "retrieved": [
+        {
+          "chunk_id": 1275,
+          "source": "paper_ner.pdf",
+          "page": 1,
+          "section": "ABSTRACT",
+          "score": 0.03154,
+          "relevant": false
+        },
+        {
+          "chunk_id": 1276,
+          "source": "paper_ner.pdf",
+          "page": 1,
+          "section": "ABSTRACT",
+          "score": 0.03105,
+          "relevant": false
+        },
+        {
+          "chunk_id": 1283,
+          "source": "paper_ner.pdf",
+          "page": 2,
+          "section": "2 RELATED WORK",
+          "score": 0.01639,
+          "relevant": true
+        }
+      ]
+    },
+    {
+      "id": "SYN-04",
+      "type": "synthesis",
+      "question": "Tổng hợp các nhận định về chi phí suy luận (inference latency / runtime) và tài nguyên bộ nhớ được đề cập trong các tài liệu.",
+      "P@3": 0.333,
+      "R@3": 0.143,
+      "Hit@3": 1.0,
+      "MRR": 0.333,
+      "nDCG@3": 0.235,
+      "context_tokens_est": 412,
+      "retrieved": [
+        {
+          "chunk_id": 1121,
+          "source": "paper_lora.pdf",
+          "page": 2,
+          "section": "2 PROBLEM STATEMENT",
+          "score": 0.0315,
+          "relevant": false
+        },
+        {
+          "chunk_id": 287,
+          "source": "Big-data-concepts-technology-and-architecture.pdf",
+          "page": 99,
+          "section": "4  Processing, Management Concepts, and Cloud Computing",
+          "score": 0.01639,
+          "relevant": false
+        },
+        {
+          "chunk_id": 1137,
+          "source": "paper_lora.pdf",
+          "page": 4,
+          "section": "1 Sequence Length",
+          "score": 0.01639,
+          "relevant": true
+        }
+      ]
+    },
+    {
+      "id": "SYN-05",
+      "type": "synthesis",
+      "question": "Các tài liệu sử dụng những mô hình nền tảng (backbone models) nào cho các thí nghiệm chính?",
+      "P@3": 0.333,
+      "R@3": 0.2,
+      "Hit@3": 1.0,
+      "MRR": 1.0,
+      "nDCG@3": 0.469,
+      "context_tokens_est": 487,
+      "retrieved": [
+        {
+          "chunk_id": 1312,
+          "source": "paper_ner.pdf",
+          "page": 6,
+          "section": "60 F1 (%)",
+          "score": 0.01639,
+          "relevant": true
+        },
+        {
+          "chunk_id": 1463,
+          "source": "paper_rag.pdf",
+          "page": 10,
+          "section": "Broader Impact",
+          "score": 0.01639,
+          "relevant": false
+        },
+        {
+          "chunk_id": 1279,
+          "source": "paper_ner.pdf",
+          "page": 1,
+          "section": "ABSTRACT",
+          "score": 0.01613,
+          "relevant": false
+        }
+      ]
+    }
+  ]
+}
