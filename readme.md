@@ -133,8 +133,8 @@ Sau khi khởi chạy, mở trình duyệt tại `http://localhost:8501`.
 ```powershell
 .\.venv\Scripts\python.exe -m eval.evaluate
 ```
-- Chạy kèm sinh câu trả lời LLM và kiểm tra **Citation Grounding** (dùng model mặc định `gemini-3.8-flash` hoặc chỉ định qua `--model`):
+- Chạy kèm sinh câu trả lời LLM và kiểm tra **Citation Grounding** (dùng model mặc định `gemini-4-hydrogen` hoặc chỉ định qua `--model`):
 ```powershell
-.\.venv\Scripts\python.exe -m eval.evaluate --eval-llm --model gemini-3.8-flash
+.\.venv\Scripts\python.exe -m eval.evaluate --eval-llm --model gemini-4-hydrogen
 ```
 Kết quả chi tiết được lưu tại `eval/results_recursive.json`, `eval/results_fixed.json`, `eval/results_semantic.json` và `eval/comparison_summary.json`.
