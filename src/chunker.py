@@ -135,6 +135,7 @@ def semantic_split_pages(
 
     all_embeddings = embedder.encode(
         all_sentences,
+        batch_size=64,
         convert_to_numpy=True,
         normalize_embeddings=True,
     ).astype("float32")

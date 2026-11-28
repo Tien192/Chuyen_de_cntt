@@ -9,7 +9,7 @@
     "Hit@3": 0.7333,
     "MRR": 0.5222,
     "nDCG@3": 0.4122,
-    "Avg_Latency_ms": 36.05,
+    "Avg_Latency_ms": 41.74,
     "Avg_Context_Tokens_Est": 504.2
   },
   "details": [

@@ -26,7 +26,7 @@ class HybridRetriever:
 
         # 1. Xây dựng FAISS Index (Cosine Similarity qua Inner Product trên vector chuẩn hóa)
         texts = [c["text"] for c in chunks]
-        embeddings = self.embedder.encode(texts, convert_to_numpy=True, normalize_embeddings=True)
+        embeddings = self.embedder.encode(texts, batch_size=64, convert_to_numpy=True, normalize_embeddings=True)
         self.dim = embeddings.shape[1]
         self.faiss_index = faiss.IndexFlatIP(self.dim)
         self.faiss_index.add(embeddings.astype("float32"))

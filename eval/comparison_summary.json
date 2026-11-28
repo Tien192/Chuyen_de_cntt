@@ -10,7 +10,7 @@
       "Hit@3": 0.8667,
       "MRR": 0.7111,
       "nDCG@3": 0.5578,
-      "Avg_Latency_ms": 34.47,
+      "Avg_Latency_ms": 72.98,
       "Avg_Context_Tokens_Est": 580.1
     },
     "fixed": {
@@ -23,7 +23,7 @@
       "Hit@3": 0.8,
       "MRR": 0.6111,
       "nDCG@3": 0.4796,
-      "Avg_Latency_ms": 35.83,
+      "Avg_Latency_ms": 33.99,
       "Avg_Context_Tokens_Est": 589.9
     },
     "semantic": {
@@ -36,7 +36,7 @@
       "Hit@3": 0.7333,
       "MRR": 0.5222,
       "nDCG@3": 0.4122,
-      "Avg_Latency_ms": 36.05,
+      "Avg_Latency_ms": 41.74,
       "Avg_Context_Tokens_Est": 504.2
     }
   },
@@ -51,7 +51,7 @@
       "Hit@3": 0.8,
       "MRR": 0.6333,
       "nDCG@3": 0.5939,
-      "Avg_Latency_ms": 7.91,
+      "Avg_Latency_ms": 10.09,
       "Avg_Context_Tokens_Est": 581.5
     },
     "semantic": {
@@ -64,7 +64,7 @@
       "Hit@3": 0.6,
       "MRR": 0.4889,
       "nDCG@3": 0.3844,
-      "Avg_Latency_ms": 26.36,
+      "Avg_Latency_ms": 30.43,
       "Avg_Context_Tokens_Est": 576.8
     },
     "hybrid": {
@@ -77,7 +77,7 @@
       "Hit@3": 0.8667,
       "MRR": 0.7111,
       "nDCG@3": 0.5578,
-      "Avg_Latency_ms": 34.99,
+      "Avg_Latency_ms": 52.64,
       "Avg_Context_Tokens_Est": 580.1
     }
   },

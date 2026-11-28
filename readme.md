@@ -33,4 +33,5 @@ research_assistant_rag/
     pip install -r requirements.txt
 
 5. Khoi chay app
+    .\.venv\Scripts\Activate.ps1
     streamlit run app.py
