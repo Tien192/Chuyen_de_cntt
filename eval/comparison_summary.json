@@ -10,15 +10,15 @@
       "Hit@3": 0.8667,
       "MRR": 0.7111,
       "nDCG@3": 0.5578,
-      "Avg_Latency_ms": 29.0,
+      "Avg_Latency_ms": 34.96,
       "Avg_Context_Tokens_Est": 582.3,
       "Avg_Citation_Grounding_Rate": 1.0,
       "LLM_Judge": {
-        "Avg_Correctness_5": 4.67,
-        "Avg_Completeness_5": 4.67,
-        "Avg_Faithfulness_5": 4.75,
-        "Avg_Citation_Correctness_5": 4.75,
-        "All_Citations_Supported_Rate": 0.9167
+        "Avg_Correctness_5": 4.5,
+        "Avg_Completeness_5": 4.5,
+        "Avg_Faithfulness_5": 5.0,
+        "Avg_Citation_Correctness_5": 4.67,
+        "All_Citations_Supported_Rate": 1.0
       }
     },
     "fixed": {
@@ -31,7 +31,7 @@
       "Hit@3": 0.8,
       "MRR": 0.6111,
       "nDCG@3": 0.4796,
-      "Avg_Latency_ms": 38.36,
+      "Avg_Latency_ms": 33.67,
       "Avg_Context_Tokens_Est": 589.7
     }
   },
@@ -46,7 +46,7 @@
       "Hit@3": 0.8,
       "MRR": 0.6333,
       "nDCG@3": 0.5939,
-      "Avg_Latency_ms": 8.71,
+      "Avg_Latency_ms": 8.22,
       "Avg_Context_Tokens_Est": 581.0
     },
     "semantic": {
@@ -59,7 +59,7 @@
       "Hit@3": 0.6,
       "MRR": 0.4889,
       "nDCG@3": 0.3844,
-      "Avg_Latency_ms": 27.78,
+      "Avg_Latency_ms": 25.06,
       "Avg_Context_Tokens_Est": 577.7
     },
     "hybrid": {
@@ -72,7 +72,7 @@
       "Hit@3": 0.8667,
       "MRR": 0.7111,
       "nDCG@3": 0.5578,
-      "Avg_Latency_ms": 43.03,
+      "Avg_Latency_ms": 32.88,
       "Avg_Context_Tokens_Est": 582.3
     }
   },

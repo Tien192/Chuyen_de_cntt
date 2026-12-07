@@ -9,20 +9,20 @@
 ## 2. Kết quả định lượng theo Chiến lược Chunking (Hybrid Search, K=3)
 | Chiến lược | Tổng Chunks | Độ dài TB | Precision@3 | Recall@3 | Hit@3 | MRR | nDCG@3 | Latency (ms) | Context Tokens |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| `recursive` | 1431 | 634.41 | 0.4444 | 0.5078 | 0.8667 | 0.7111 | 0.5578 | 29.0 | 582.3 |
-| `fixed` | 1314 | 689.51 | 0.4 | 0.4333 | 0.8 | 0.6111 | 0.4796 | 38.36 | 589.7 |
+| `recursive` | 1431 | 634.41 | 0.4444 | 0.5078 | 0.8667 | 0.7111 | 0.5578 | 34.96 | 582.3 |
+| `fixed` | 1314 | 689.51 | 0.4 | 0.4333 | 0.8 | 0.6111 | 0.4796 | 33.67 | 589.7 |
 
 ## 3. Lý do chọn Hybrid Search (Đối chiếu BM25 vs FAISS vs Hybrid RRF trên Recursive)
 | Phương pháp | Precision@3 | Recall@3 | Hit@3 | MRR | nDCG@3 | Latency (ms) |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| `keyword` | 0.4889 | 0.55 | 0.8 | 0.6333 | 0.5939 | 8.71 |
-| `semantic` | 0.3333 | 0.3022 | 0.6 | 0.4889 | 0.3844 | 27.78 |
-| `hybrid` | 0.4444 | 0.5078 | 0.8667 | 0.7111 | 0.5578 | 43.03 |
+| `keyword` | 0.4889 | 0.55 | 0.8 | 0.6333 | 0.5939 | 8.22 |
+| `semantic` | 0.3333 | 0.3022 | 0.6 | 0.4889 | 0.3844 | 25.06 |
+| `hybrid` | 0.4444 | 0.5078 | 0.8667 | 0.7111 | 0.5578 | 32.88 |
 
 ## 4. Đánh giá Chất lượng Câu trả lời & Citation Correctness (LLM Judge)
 | Chiến lược | Grounding Rate | Correctness (/5) | Completeness (/5) | Faithfulness (/5) | Citation Correctness (/5) | All Citations Supported |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| `recursive` | 1.0 | 4.67 | 4.67 | 4.75 | 4.75 | 0.9167 |
+| `recursive` | 1.0 | 4.5 | 4.5 | 5.0 | 4.67 | 1.0 |
 | `fixed` | N/A | N/A | N/A | N/A | N/A | N/A |
 
 ## 5. Phân tích 03 trường hợp tiêu biểu

@@ -95,13 +95,11 @@ Dùng để đánh giá chiến lược chính (Recursive Chunking) so với bas
 Ngoài giao diện web, bạn có thể chạy đánh giá tự động trên toàn bộ bộ 15 test cases (test_cases.json):
 
 - Chỉ đánh giá Retrieval (Precision@3, Recall@3, Hit@3, MRR, nDCG@3, độ trễ, số token context và 3 trường hợp định tính):
-```
-powershell
+```powershell
 .\.venv\Scripts\python.exe -m eval.evaluate
 ```
 - Đánh giá đầy đủ cả Câu trả lời LLM & Citation Correctness (Correctness, Completeness, Faithfulness, Citation Correctness):
-```
-powershell
+```powershell
 .\.venv\Scripts\python.exe -m eval.evaluate --eval-llm --model gemini-4-hydrogen
 ```
 
