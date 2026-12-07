@@ -9,8 +9,8 @@
     "Hit@3": 0.8,
     "MRR": 0.6111,
     "nDCG@3": 0.4796,
-    "Avg_Latency_ms": 29.89,
-    "Avg_Context_Tokens_Est": 590.7
+    "Avg_Latency_ms": 38.36,
+    "Avg_Context_Tokens_Est": 589.7
   },
   "details": [
     {
@@ -22,13 +22,13 @@
       "Hit@3": 1.0,
       "MRR": 1.0,
       "nDCG@3": 0.765,
-      "context_tokens_est": 524,
+      "context_tokens_est": 521,
       "retrieved": [
         {
           "chunk_id": 1139,
           "source": "paper_ner.pdf",
           "page": 7,
-          "section": "86.69 AnatEM",
+          "section": "EXPERIMENTAL SETTINGS",
           "score": 0.03279,
           "relevant": true
         },
@@ -36,7 +36,7 @@
           "chunk_id": 1144,
           "source": "paper_ner.pdf",
           "page": 7,
-          "section": "86.69 AnatEM",
+          "section": "EXPERIMENTAL SETTINGS",
           "score": 0.03175,
           "relevant": true
         },
@@ -44,7 +44,7 @@
           "chunk_id": 1200,
           "source": "paper_ner.pdf",
           "page": 18,
-          "section": "100 F1 (%)",
+          "section": "APPENDIX",
           "score": 0.02986,
           "relevant": false
         }
@@ -59,7 +59,7 @@
       "Hit@3": 0.0,
       "MRR": 0.0,
       "nDCG@3": 0.0,
-      "context_tokens_est": 722,
+      "context_tokens_est": 721,
       "retrieved": [
         {
           "chunk_id": 1078,
@@ -81,7 +81,7 @@
           "chunk_id": 1009,
           "source": "paper_lora.pdf",
           "page": 7,
-          "section": "2.47 GPT-2 M (AdapterL)*",
+          "section": "5 EMPIRICAL EXPERIMENTS",
           "score": 0.03058,
           "relevant": false
         }
@@ -102,7 +102,7 @@
           "chunk_id": 1223,
           "source": "paper_rag.pdf",
           "page": 3,
-          "section": "2.1 Models",
+          "section": "2 Methods",
           "score": 0.03227,
           "relevant": true
         },
@@ -118,7 +118,7 @@
           "chunk_id": 1220,
           "source": "paper_rag.pdf",
           "page": 3,
-          "section": "2.1 Models",
+          "section": "2 Methods",
           "score": 0.03083,
           "relevant": true
         }
@@ -170,13 +170,13 @@
       "Hit@3": 1.0,
       "MRR": 0.333,
       "nDCG@3": 0.5,
-      "context_tokens_est": 653,
+      "context_tokens_est": 652,
       "retrieved": [
         {
           "chunk_id": 1139,
           "source": "paper_ner.pdf",
           "page": 7,
-          "section": "86.69 AnatEM",
+          "section": "EXPERIMENTAL SETTINGS",
           "score": 0.03252,
           "relevant": false
         },
@@ -184,7 +184,7 @@
           "chunk_id": 1144,
           "source": "paper_ner.pdf",
           "page": 7,
-          "section": "86.69 AnatEM",
+          "section": "EXPERIMENTAL SETTINGS",
           "score": 0.0315,
           "relevant": false
         },
@@ -192,7 +192,7 @@
           "chunk_id": 1146,
           "source": "paper_ner.pdf",
           "page": 8,
-          "section": "13.0 Vicuna-13B",
+          "section": "ANALYSIS",
           "score": 0.01639,
           "relevant": true
         }
@@ -213,7 +213,7 @@
           "chunk_id": 1253,
           "source": "paper_rag.pdf",
           "page": 8,
-          "section": "91.6 RAG-Sequence-BM25",
+          "section": "5 Related Work",
           "score": 0.0303,
           "relevant": true
         },
@@ -229,7 +229,7 @@
           "chunk_id": 1240,
           "source": "paper_rag.pdf",
           "page": 6,
-          "section": "46.8 DPR [26]",
+          "section": "4 Results",
           "score": 0.01639,
           "relevant": false
         }
@@ -244,13 +244,13 @@
       "Hit@3": 1.0,
       "MRR": 1.0,
       "nDCG@3": 1.0,
-      "context_tokens_est": 630,
+      "context_tokens_est": 629,
       "retrieved": [
         {
           "chunk_id": 1128,
           "source": "paper_ner.pdf",
           "page": 4,
-          "section": "3.2 INSTRUCTION TUNING",
+          "section": "3 MISSION-FOCUSED INSTRUCTION TUNING",
           "score": 0.03252,
           "relevant": true
         },
@@ -258,7 +258,7 @@
           "chunk_id": 1148,
           "source": "paper_ner.pdf",
           "page": 8,
-          "section": "13.0 Vicuna-13B",
+          "section": "ANALYSIS",
           "score": 0.03227,
           "relevant": true
         },
@@ -266,7 +266,7 @@
           "chunk_id": 1149,
           "source": "paper_ner.pdf",
           "page": 8,
-          "section": "13.0 Vicuna-13B",
+          "section": "ANALYSIS",
           "score": 0.03175,
           "relevant": true
         }
@@ -281,7 +281,7 @@
       "Hit@3": 1.0,
       "MRR": 1.0,
       "nDCG@3": 0.469,
-      "context_tokens_est": 500,
+      "context_tokens_est": 497,
       "retrieved": [
         {
           "chunk_id": 972,
@@ -303,7 +303,7 @@
           "chunk_id": 1000,
           "source": "paper_lora.pdf",
           "page": 5,
-          "section": "4.2 APPLYING LORA TO TRANSFORMER",
+          "section": "5 EMPIRICAL EXPERIMENTS",
           "score": 0.01639,
           "relevant": false
         }
@@ -318,13 +318,13 @@
       "Hit@3": 1.0,
       "MRR": 1.0,
       "nDCG@3": 0.613,
-      "context_tokens_est": 609,
+      "context_tokens_est": 608,
       "retrieved": [
         {
           "chunk_id": 1219,
           "source": "paper_rag.pdf",
           "page": 3,
-          "section": "2.1 Models",
+          "section": "2 Methods",
           "score": 0.03126,
           "relevant": true
         },
@@ -332,7 +332,7 @@
           "chunk_id": 1248,
           "source": "paper_rag.pdf",
           "page": 7,
-          "section": "4.5 Additional Results",
+          "section": "4 Results",
           "score": 0.03055,
           "relevant": false
         },
@@ -355,7 +355,7 @@
       "Hit@3": 1.0,
       "MRR": 0.5,
       "nDCG@3": 0.387,
-      "context_tokens_est": 583,
+      "context_tokens_est": 581,
       "retrieved": [
         {
           "chunk_id": 1104,
@@ -377,7 +377,7 @@
           "chunk_id": 1138,
           "source": "paper_ner.pdf",
           "page": 6,
-          "section": "60 F1 (%)",
+          "section": "EXPERIMENTAL SETTINGS",
           "score": 0.01639,
           "relevant": false
         }
@@ -540,7 +540,7 @@
       "Hit@3": 0.0,
       "MRR": 0.0,
       "nDCG@3": 0.0,
-      "context_tokens_est": 612,
+      "context_tokens_est": 609,
       "retrieved": [
         {
           "chunk_id": 976,
@@ -562,7 +562,7 @@
           "chunk_id": 999,
           "source": "paper_lora.pdf",
           "page": 5,
-          "section": "4.2 APPLYING LORA TO TRANSFORMER",
+          "section": "5 EMPIRICAL EXPERIMENTS",
           "score": 0.01613,
           "relevant": false
         }

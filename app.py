@@ -20,6 +20,7 @@ from src.rag_engine import (
 PDF_DIR = Path("data/pdfs")
 META_PATH = Path("data/metadata.json")
 EMBED_MODEL_NAME = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
+PRIMARY_STRATEGY = "recursive"
 
 PDF_DIR.mkdir(parents=True, exist_ok=True)
 if not META_PATH.exists():
@@ -41,12 +42,7 @@ def get_embedder():
 
 
 @st.cache_resource
-def init_pipeline(
-    strategy: str,
-    bp_percentile: int = 80,
-    min_chars: int = 250,
-    max_chars: int = 900,
-):
+def init_pipeline(strategy: str = PRIMARY_STRATEGY):
     pages = load_pdfs_with_metadata(str(PDF_DIR), str(META_PATH))
     if not pages:
         return None, [], []
@@ -56,10 +52,6 @@ def init_pipeline(
         strategy=strategy,
         chunk_size=800,
         overlap=120,
-        breakpoint_percentile=bp_percentile,
-        min_chars=min_chars,
-        max_chars=max_chars,
-        embedder=embedder,
     )
     retriever = HybridRetriever(chunks, model_name=EMBED_MODEL_NAME, embedder=embedder)
     sources = sorted({c["source"] for c in chunks})
@@ -74,58 +66,23 @@ def get_gemini_models(has_key_token: str) -> list[str]:
 # --- Sidebar: Cấu hình & Upload tài liệu ---
 with st.sidebar:
     st.header("Cấu hình hệ thống")
-    strategy = st.segmented_control(
-        "Chiến lược chunking",
-        options=["recursive", "fixed", "semantic"],
-        default="recursive",
-        key="strategy_control",
-    )
-    if not strategy:
-        strategy = "recursive"
-
-    bp_percentile, min_chars, max_chars = 80, 250, 900
-    if strategy == "semantic":
-        bp_percentile = st.slider(
-            "Semantic percentile threshold",
-            min_value=60,
-            max_value=95,
-            value=80,
-            step=5,
-            key="sem_percentile_slider",
-        )
-        min_chars = st.slider(
-            "Độ dài tối thiểu chunk (ký tự)",
-            min_value=150,
-            max_value=400,
-            value=250,
-            step=50,
-            key="sem_min_slider",
-        )
-        max_chars = st.slider(
-            "Độ dài tối đa chunk (ký tự)",
-            min_value=600,
-            max_value=1200,
-            value=900,
-            step=50,
-            key="sem_max_slider",
-        )
-
-    retrieval_mode = st.segmented_control(
-        "Phương pháp retrieval",
-        options=["hybrid", "semantic", "keyword"],
-        default="hybrid",
-        key="retrieval_mode_control",
-    )
-    if not retrieval_mode:
-        retrieval_mode = "hybrid"
-
     top_k = st.slider(
         "Số chunk đưa vào context (Top-K)",
         min_value=3,
         max_value=8,
         value=5,
+        help="Khuyến nghị Top-3 hoặc Top-5 theo cấu hình Hybrid Search (BM25 Top-8 + FAISS Top-8 → RRF).",
         key="top_k_slider",
     )
+
+    with st.expander("Thông số Pipeline", expanded=False):
+        st.caption(
+            "• Chiến lược Chunking: **Recursive Chunking** (`chunk_size=800`, `overlap=120`)\n\n"
+            "• Phương án Retrieval: **Hybrid Search** (BM25 Top-8 + FAISS Top-8 → RRF `k=60`)\n\n"
+            "• Embedding: `paraphrase-multilingual-MiniLM-L12-v2`\n\n"
+            "• Vector Index: `FAISS IndexFlatIP` (Cosine Similarity)\n\n"
+            f"• Top-K Context: `{top_k}` chunk (cùng `chunk_id` giữa BM25 & FAISS)"
+        )
 
     api_key_input = st.text_input(
         "Gemini API key (tùy chọn)",
@@ -185,7 +142,7 @@ with st.sidebar:
             st.success(f"Đã thêm {uploaded.name}!", icon=":material/check_circle:")
             st.rerun()
 
-retriever, all_sources, active_chunks = init_pipeline(strategy, bp_percentile, min_chars, max_chars)
+retriever, all_sources, active_chunks = init_pipeline(PRIMARY_STRATEGY)
 
 if not retriever:
     st.warning(
@@ -203,9 +160,9 @@ selected_sources = st.multiselect(
 
 tab_qa, tab_retrieval, tab_chunking = st.tabs(
     [
-        "Hỏi đáp & Nghiên cứu (RAG)",
+        "Hỏi đáp & Nghiên cứu (Hybrid RAG)",
         "So sánh Retrieval (BM25 / FAISS / Hybrid)",
-        "Thí nghiệm 3 chiến lược Chunking",
+        "Đối chiếu Chunking (Recursive vs Baseline)",
     ]
 )
 
@@ -227,7 +184,7 @@ with tab_qa:
         )
 
     compare_norag = st.toggle(
-        "So sánh thêm câu trả lời Không RAG (No-RAG baseline — Buổi 2)",
+        "So sánh thêm câu trả lời Không RAG (No-RAG baseline)",
         value=False,
         key="compare_norag_toggle",
     )
@@ -236,13 +193,13 @@ with tab_qa:
         if not query.strip():
             st.warning("Vui lòng nhập câu hỏi trước khi tìm kiếm.", icon=":material/info:")
         else:
-            with st.spinner(f"Đang truy xuất ({retrieval_mode}) và tổng hợp với {selected_model}..."):
+            with st.spinner(f"Đang truy xuất Hybrid Search (BM25 + FAISS + RRF) và tổng hợp với {selected_model}..."):
                 chunks, latency_ms = retriever.search(
                     query=query.strip(),
                     top_k=top_k,
                     candidate_n=8,
                     selected_sources=selected_sources if selected_sources else None,
-                    mode=retrieval_mode,
+                    mode="hybrid",
                 )
                 result = generate_answer(
                     query.strip(),
@@ -265,8 +222,8 @@ with tab_qa:
                 "result": result,
                 "no_rag": no_rag_res,
                 "latency_ms": latency_ms,
-                "strategy": strategy,
-                "retrieval_mode": retrieval_mode,
+                "strategy": PRIMARY_STRATEGY,
+                "retrieval_mode": "hybrid",
             }
 
     last_item = st.session_state.get("last_result")
@@ -289,8 +246,8 @@ with tab_qa:
             st.markdown(result["answer"])
 
         st.caption(
-            f"Chunking: `{last_item.get('strategy', strategy)}` | "
-            f"Retrieval: `{last_item.get('retrieval_mode', retrieval_mode)}` | "
+            f"Chunking: `{last_item.get('strategy', PRIMARY_STRATEGY)}` | "
+            f"Retrieval: `{last_item.get('retrieval_mode', 'hybrid')}` | "
             f"Model: `{result.get('model_name', selected_model)}` | "
             f"Agent: {result.get('agent_profile', selected_agent)} | "
             f"Latency: {latency_ms:.1f} ms | "
@@ -310,12 +267,13 @@ with tab_qa:
                 seen.add(key)
                 unique_refs.append(
                     {
+                        "Loại": c["document_type"],
                         "Tiêu đề": c["title"],
                         "Tác giả": c["authors"],
                         "Năm": c["year"],
                         "Section / Trang": f"{c['section']} (Trang {c['page']})",
                         "DOI / URL": c["doi_url"],
-                        "Score": c["rrf_score"],
+                        "RRF Score": c["rrf_score"],
                     }
                 )
         st.dataframe(
@@ -351,12 +309,12 @@ with tab_qa:
         )
 
 # =====================================================================
-# TAB 2: SO SÁNH RETRIEVAL (BUỔI 3: BM25 vs FAISS vs HYBRID RRF)
+# TAB 2: SO SÁNH RETRIEVAL (MINH CHỨNG LÝ DO CHỌN HYBRID SEARCH)
 # =====================================================================
 with tab_retrieval:
     st.caption(
         "Đối chiếu trực tiếp kết quả Top-K giữa Keyword Search (BM25), Semantic Search (FAISS) "
-        "và Hybrid Search (RRF, k=60) trên cùng tập chunk và `chunk_id`."
+        "và Hybrid Search (RRF, k=60) trên cùng tập chunk Recursive và `chunk_id`."
     )
     with st.container(horizontal=True, vertical_alignment="bottom"):
         ret_query = st.text_input(
@@ -412,23 +370,21 @@ with tab_retrieval:
         )
 
 # =====================================================================
-# TAB 3: THÍ NGHIỆM 3 CHIẾN LƯỢC CHUNKING (BUỔI 4)
+# TAB 3: ĐỐI CHIẾU CHIẾN LƯỢC CHÍNH (RECURSIVE) VS BASELINE (FIXED-SIZE)
 # =====================================================================
 with tab_chunking:
     st.caption(
-        "So sánh 3 chiến lược Chunking từ giáo trình Buổi 4: Fixed-size (baseline), "
-        "Recursive (tách đệ quy theo ranh giới tự nhiên) và Semantic (nhóm câu theo cosine distance & percentile)."
+        "Chiến lược chính được chọn cho project là **Recursive Chunking** (`chunk_size=800`, `overlap=120`), "
+        "đối chiếu với baseline **Fixed-size Chunking** theo yêu cầu mục 6.3."
     )
 
-    if st.button("Tính thống kê 3 bộ chunks (Fixed / Recursive / Semantic)", icon=":material/analytics:", key="calc_stats_btn"):
-        with st.spinner("Đang xây dựng và thống kê 3 chiến lược chunking..."):
+    if st.button("Tính thống kê Recursive (chính) vs Fixed-size (baseline)", icon=":material/analytics:", key="calc_stats_btn"):
+        with st.spinner("Đang thống kê tập chunks Recursive và Fixed-size..."):
             _, _, rec_c = init_pipeline("recursive")
             _, _, fix_c = init_pipeline("fixed")
-            _, _, sem_c = init_pipeline("semantic", bp_percentile, min_chars, max_chars)
             st.session_state["chunk_stats_rows"] = [
-                chunk_statistics(fix_c, "Fixed-size"),
-                chunk_statistics(rec_c, "Recursive"),
-                chunk_statistics(sem_c, f"Semantic (p={bp_percentile})"),
+                chunk_statistics(rec_c, "Recursive (Chính)"),
+                chunk_statistics(fix_c, "Fixed-size (Baseline)"),
             ]
 
     if st.session_state.get("chunk_stats_rows"):
@@ -436,25 +392,25 @@ with tab_chunking:
             st.session_state["chunk_stats_rows"],
             width="stretch",
             hide_index=True,
-            alt="Bảng thống kê độ dài và số lượng chunk theo 3 chiến lược",
+            alt="Bảng thống kê độ dài và số lượng chunk giữa Recursive và Fixed-size",
         )
 
     st.divider()
     with st.container(horizontal=True, vertical_alignment="bottom"):
         chunk_query = st.text_input(
-            "Câu hỏi kiểm thử ảnh hưởng của Chunking lên RAG",
-            placeholder="Nhập cùng một câu hỏi để chạy Hybrid RAG trên cả Fixed-size, Recursive và Semantic",
+            "Câu hỏi kiểm thử Recursive vs Fixed-size",
+            placeholder="Nhập cùng một câu hỏi để chạy Hybrid RAG trên Recursive và Fixed-size",
             key="chunk_compare_query",
         )
         run_chunk_compare = st.button(
-            "Chạy so sánh 3 chiến lược",
+            "Chạy so sánh Recursive vs Baseline",
             type="primary",
             icon=":material/science:",
             key="chunk_compare_btn",
         )
 
     run_ai_judge = st.checkbox(
-        "Gọi Gemini AI đánh giá & xếp hạng 3 chiến lược (tốn thêm 1 lượt API)",
+        "Gọi Gemini AI nhận xét so sánh 2 chiến lược (tốn thêm 1 lượt API)",
         value=False,
         key="chunk_ai_judge_checkbox",
     )
@@ -462,13 +418,12 @@ with tab_chunking:
     if run_chunk_compare and chunk_query.strip():
         q_clean = chunk_query.strip()
         src_filter = selected_sources if selected_sources else None
-        with st.spinner("Đang chạy Hybrid Search + RAG trên cả Fixed-size, Recursive và Semantic..."):
-            r_fix, _, _ = init_pipeline("fixed")
+        with st.spinner("Đang chạy Hybrid RAG trên Recursive và Fixed-size..."):
             r_rec, _, _ = init_pipeline("recursive")
-            r_sem, _, _ = init_pipeline("semantic", bp_percentile, min_chars, max_chars)
+            r_fix, _, _ = init_pipeline("fixed")
 
             bundles = {}
-            for key_name, ret in [("fixed", r_fix), ("recursive", r_rec), ("semantic", r_sem)]:
+            for key_name, ret in [("recursive", r_rec), ("fixed", r_fix)]:
                 c_list, lat = ret.search(q_clean, top_k=min(top_k, 3), candidate_n=8, selected_sources=src_filter)
                 ans = generate_answer(
                     q_clean,
@@ -504,10 +459,10 @@ with tab_chunking:
     c_comp = st.session_state.get("chunk_compare")
     if c_comp:
         bundles = c_comp["bundles"]
-        cols = st.columns(3)
+        cols = st.columns(2)
         for col, (label, k_name) in zip(
             cols,
-            [("1. Fixed-size", "fixed"), ("2. Recursive", "recursive"), ("3. Semantic", "semantic")],
+            [("1. Recursive (Chiến lược chính)", "recursive"), ("2. Fixed-size (Baseline)", "fixed")],
         ):
             b = bundles[k_name]
             with col:
@@ -524,5 +479,5 @@ with tab_chunking:
                             st.text(ch["text"][:350])
 
         if c_comp.get("ai_eval"):
-            st.subheader("Nhận xét & xếp hạng của AI (Buổi 4)")
+            st.subheader("Nhận xét so sánh của AI")
             st.markdown(c_comp["ai_eval"])

@@ -1,7 +1,10 @@
+import json
 import os
+import re
 import tomllib
 from pathlib import Path
 from google import genai
+from google.genai import errors as genai_errors
 
 
 # Nếu muốn dán trực tiếp trong file code để test nhanh (không khuyến khích khi đẩy lên Git):
@@ -78,6 +81,62 @@ def resolve_gemini_api_key(explicit_key: str | None = None) -> str:
                     return cleaned
 
     return os.getenv("GEMINI_API_KEY", "").strip()
+
+
+_EXHAUSTED_MODELS: set[str] = set()
+
+FALLBACK_MODEL_POOL = [
+    "gemini-3.8-flash",
+    "gemini-3.7-flash",
+    "gemini-3.6-flash",
+    "gemini-3.5-flash",
+    "gemini-3.5-flash-lite",
+    "gemini-3.1-flash-lite",
+    "gemma-4-31b-it",
+    "gemma-4-26b-a4b-it",
+    "gemini-4-argon",
+    "gemini-4-carbon",
+    "gemini-4-neon",
+    "gemini-4-hydrogen",
+]
+
+
+def normalize_model_name(model_name: str) -> str:
+    """Chuẩn hóa tên model (vd: models/gemini-4.0-hydrogen -> gemini-4-hydrogen)."""
+    cleaned = (model_name or DEFAULT_MODEL).strip()
+    if cleaned.startswith("models/"):
+        cleaned = cleaned[len("models/") :]
+    cleaned = re.sub(r"^gemini-4\.0-", "gemini-4-", cleaned)
+    return cleaned
+
+
+def _generate_with_fallback(client: genai.Client, model_name: str, contents: str) -> tuple[str, str]:
+    """Gọi generate_content kèm xoay vòng các model khả dụng khi gặp 404/429/503."""
+    primary = normalize_model_name(model_name)
+    candidates = []
+    for m in [primary, *FALLBACK_MODEL_POOL]:
+        if m not in candidates and m not in _EXHAUSTED_MODELS:
+            candidates.append(m)
+
+    if not candidates:
+        candidates = [primary, DEFAULT_MODEL]
+
+    last_exc: genai_errors.APIError | None = None
+    for idx, candidate in enumerate(candidates):
+        try:
+            response = client.models.generate_content(model=candidate, contents=contents)
+            return response.text or "", candidate
+        except genai_errors.APIError as exc:
+            last_exc = exc
+            code = getattr(exc, "code", None)
+            if code in (404, 429):
+                _EXHAUSTED_MODELS.add(candidate)
+            if code in (404, 429, 503) and idx < len(candidates) - 1:
+                continue
+            raise
+    if last_exc is not None:
+        raise last_exc
+    raise RuntimeError("Không tìm thấy model Gemini khả dụng.")
 
 
 def _is_supported_text_model(model_id: str) -> bool:
@@ -165,15 +224,31 @@ def generate_answer(
         }
 
     client = genai.Client(api_key=resolved_key)
-    response = client.models.generate_content(model=model_name, contents=prompt)
+    try:
+        answer_text, used_model = _generate_with_fallback(client, model_name, prompt)
+    except genai_errors.APIError as exc:
+        return {
+            "answer": (
+                f"⚠️ Không gọi được Gemini API (mã lỗi {getattr(exc, 'code', 'API')}: hết quota Free Tier hoặc quá tải). "
+                "Vui lòng thử lại sau hoặc đổi API key khác.\n\n"
+                "Ngữ cảnh đã truy xuất:\n\n" + context[:1200]
+            ),
+            "context_tokens_est": tokens_est,
+            "context_words": len(context.split()),
+            "sources_used": retrieved_chunks,
+            "llm_called": False,
+            "model_name": normalize_model_name(model_name),
+            "agent_profile": agent_profile,
+            "error": str(exc),
+        }
 
     return {
-        "answer": response.text,
+        "answer": answer_text,
         "context_tokens_est": tokens_est,
         "context_words": len(context.split()),
         "sources_used": retrieved_chunks,
         "llm_called": True,
-        "model_name": model_name,
+        "model_name": used_model,
         "agent_profile": agent_profile,
     }
 
@@ -194,8 +269,15 @@ def generate_no_rag_answer(
         f"CÂU HỎI: {query}"
     )
     client = genai.Client(api_key=resolved_key)
-    response = client.models.generate_content(model=model_name, contents=prompt)
-    return {"answer": response.text, "llm_called": True}
+    try:
+        answer_text, used_model = _generate_with_fallback(client, model_name, prompt)
+        return {"answer": answer_text, "llm_called": True, "model_name": used_model}
+    except genai_errors.APIError as exc:
+        return {
+            "answer": f"⚠️ Không gọi được chế độ No-RAG (mã lỗi {getattr(exc, 'code', 'API')}).",
+            "llm_called": False,
+            "error": str(exc),
+        }
 
 
 def evaluate_chunking_comparison(
@@ -204,43 +286,82 @@ def evaluate_chunking_comparison(
     model_name: str = DEFAULT_MODEL,
     api_key: str | None = None,
 ) -> str:
-    """Dùng LLM đánh giá định tính 3 chiến lược Chunking (Fixed-size, Recursive, Semantic) theo cấu trúc Buổi 4."""
+    """Dùng LLM đánh giá định tính chiến lược chính (Recursive) và baseline (Fixed-size) theo mục 3.4 & 6.3."""
     resolved_key = resolve_gemini_api_key(api_key)
     if not resolved_key:
-        return "⚠️ Chưa có `GEMINI_API_KEY` để AI phân tích so sánh 3 chiến lược."
+        return "⚠️ Chưa có `GEMINI_API_KEY` để AI phân tích so sánh 2 chiến lược."
 
     fixed_b = strategy_bundles["fixed"]
     rec_b = strategy_bundles["recursive"]
-    sem_b = strategy_bundles["semantic"]
 
-    prompt = f"""Bạn đang đánh giá 3 chiến lược Chunking cho một hệ thống Hybrid RAG.
+    prompt = f"""Bạn đang đánh giá chiến lược Chunking chính (Recursive) so với baseline (Fixed-size) cho hệ thống Hybrid RAG.
 
 CÂU HỎI GỐC:
 {query}
 
-================ FIXED-SIZE RETRIEVED CONTEXT ================
-{fixed_b['context']}
-
-================ RECURSIVE RETRIEVED CONTEXT ================
+================ RECURSIVE (CHÍNH) RETRIEVED CONTEXT ================
 {rec_b['context']}
 
-================ SEMANTIC RETRIEVED CONTEXT ================
-{sem_b['context']}
+================ FIXED-SIZE (BASELINE) RETRIEVED CONTEXT ================
+{fixed_b['context']}
 
-================ FIXED-SIZE RAG ANSWER ================
-{fixed_b['answer']}
-
-================ RECURSIVE RAG ANSWER ================
+================ RECURSIVE (CHÍNH) RAG ANSWER ================
 {rec_b['answer']}
 
-================ SEMANTIC RAG ANSWER ================
-{sem_b['answer']}
+================ FIXED-SIZE (BASELINE) RAG ANSWER ================
+{fixed_b['answer']}
 
-Hãy đánh giá 3 chiến lược CHỈ dựa trên thông tin ở trên, trả lời bằng tiếng Việt theo đúng cấu trúc:
-1. SO SÁNH RETRIEVED CONTEXT (độ đầy đủ thông tin, tính liền mạch, có bị cắt giữa câu/ý không, mức độ trùng lặp, khả năng truy vết source/page).
-2. SO SÁNH CÂU TRẢ LỜI RAG (câu nào đầy đủ & đúng ngữ cảnh nhất, có nguy cơ suy diễn ngoài context không, trích dẫn nguồn/trang có chính xác không).
-3. KẾT LUẬN (xếp hạng 3 chiến lược cho câu hỏi này và giải thích lý do; nếu chưa đủ dữ liệu để kết luận tổng quát thì nêu rõ)."""
+Hãy đánh giá 2 chiến lược CHỈ dựa trên thông tin ở trên, trả lời bằng tiếng Việt theo đúng cấu trúc:
+1. SO SÁNH RETRIEVED CONTEXT (độ đầy đủ thông tin, tính liền mạch, có bị cắt giữa câu/ý không, khả năng truy vết source/page).
+2. SO SÁNH CÂU TRẢ LỜI RAG & CITATION (câu nào đầy đủ, đúng ngữ cảnh hơn; trích dẫn nguồn/trang có chính xác không).
+3. KẾT LUẬN (so sánh Recursive vs Fixed-size cho câu hỏi này và giải thích lý do)."""
 
     client = genai.Client(api_key=resolved_key)
-    response = client.models.generate_content(model=model_name, contents=prompt)
-    return response.text
+    eval_text, _ = _generate_with_fallback(client, model_name, prompt)
+    return eval_text
+
+
+def judge_rag_answer(
+    query: str,
+    retrieved_chunks: list[dict],
+    answer: str,
+    model_name: str = DEFAULT_MODEL,
+    api_key: str | None = None,
+) -> dict | None:
+    """Chấm điểm chất lượng câu trả lời RAG và Citation Correctness (mục 3.4 & 6.3)."""
+    resolved_key = resolve_gemini_api_key(api_key)
+    if not resolved_key:
+        return None
+
+    context = build_context(retrieved_chunks)
+    judge_prompt = f"""Bạn là giám khảo đánh giá hệ thống RAG học thuật. Hãy chấm điểm CÂU TRẢ LỜI dựa CHỈ trên NGỮ CẢNH và CÂU HỎI bên dưới.
+
+CÂU HỎI:
+{query}
+
+NGỮ CẢNH:
+{context}
+
+CÂU TRẢ LỜI CẦN CHẤM:
+{answer}
+
+Trả về DUY NHẤT một JSON hợp lệ (không thêm markdown) với các trường:
+{{
+  "correctness": <số nguyên 1-5: tính đúng về mặt nội dung so với ngữ cảnh>,
+  "completeness": <số nguyên 1-5: mức độ trả lời đầy đủ câu hỏi dựa trên ngữ cảnh>,
+  "faithfulness": <số nguyên 1-5: mức độ bám nguồn, không bịa đặt ngoài ngữ cảnh>,
+  "citation_correctness": <số nguyên 1-5: các nguồn [Authors, Year, ..., trang X] được gắn có thực sự chứa thông tin được trích dẫn hay không>,
+  "all_citations_supported": <true hoặc false>,
+  "comment": "<nhận xét ngắn gọn 1 câu bằng tiếng Việt>"
+}}"""
+
+    try:
+        client = genai.Client(api_key=resolved_key)
+        raw_text, _ = _generate_with_fallback(client, model_name, judge_prompt)
+        raw = (raw_text or "").strip()
+        match = re.search(r"\{.*\}", raw, flags=re.DOTALL)
+        if not match:
+            return None
+        return json.loads(match.group(0))
+    except Exception:
+        return None

@@ -9,7 +9,13 @@ from sentence_transformers import SentenceTransformer
 from src.pdf_processor import load_pdfs_with_metadata
 from src.chunker import build_chunks, chunk_statistics
 from src.retriever import HybridRetriever
-from src.rag_engine import DEFAULT_MODEL, build_context, estimate_token_count, generate_answer
+from src.rag_engine import (
+    DEFAULT_MODEL,
+    build_context,
+    estimate_token_count,
+    generate_answer,
+    judge_rag_answer,
+)
 
 EMBED_MODEL_NAME = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
 
@@ -65,10 +71,18 @@ def evaluate_retriever_on_cases(
     mode: str = "hybrid",
     k: int = 3,
     eval_llm: bool = False,
+    run_judge: bool = True,
     model_name: str = DEFAULT_MODEL,
 ):
     precisions, recalls, hits, mrrs, ndcgs, latencies, ctx_tokens = [], [], [], [], [], [], []
     citation_rates = []
+    judge_correctness, judge_completeness, judge_faithfulness, judge_citation_acc, judge_supported = (
+        [],
+        [],
+        [],
+        [],
+        [],
+    )
     per_case_logs = []
 
     for case in test_cases:
@@ -122,10 +136,30 @@ def evaluate_retriever_on_cases(
             gen = generate_answer(case["question"], results, model_name=model_name)
             cit_stats = check_citation_grounding(gen["answer"], results)
             log_item["llm_called"] = gen["llm_called"]
+            log_item["model_used"] = gen.get("model_name", model_name)
             log_item["answer"] = gen["answer"]
             log_item["citation_check"] = cit_stats
             if gen["llm_called"] and cit_stats["total_citations"] > 0:
                 citation_rates.append(cit_stats["citation_grounding_rate"])
+
+            if gen["llm_called"] and run_judge:
+                judge_res = judge_rag_answer(
+                    case["question"],
+                    results,
+                    gen["answer"],
+                    model_name=model_name,
+                )
+                log_item["llm_judge"] = judge_res
+                if judge_res:
+                    judge_correctness.append(float(judge_res.get("correctness", 0)))
+                    judge_completeness.append(float(judge_res.get("completeness", 0)))
+                    judge_faithfulness.append(float(judge_res.get("faithfulness", 0)))
+                    judge_citation_acc.append(float(judge_res.get("citation_correctness", 0)))
+                    judge_supported.append(1.0 if judge_res.get("all_citations_supported") else 0.0)
+            print(
+                f"  [{strategy}] {case['id']} | llm_called={gen['llm_called']} | "
+                f"model={gen.get('model_name')} | cit_grounding={cit_stats['citation_grounding_rate']}"
+            )
 
         per_case_logs.append(log_item)
 
@@ -145,25 +179,51 @@ def evaluate_retriever_on_cases(
     }
     if eval_llm and citation_rates:
         summary["Avg_Citation_Grounding_Rate"] = round(float(np.mean(citation_rates)), 4)
+    if eval_llm and judge_correctness:
+        summary["LLM_Judge"] = {
+            "Avg_Correctness_5": round(float(np.mean(judge_correctness)), 2),
+            "Avg_Completeness_5": round(float(np.mean(judge_completeness)), 2),
+            "Avg_Faithfulness_5": round(float(np.mean(judge_faithfulness)), 2),
+            "Avg_Citation_Correctness_5": round(float(np.mean(judge_citation_acc)), 2),
+            "All_Citations_Supported_Rate": round(float(np.mean(judge_supported)), 4),
+        }
 
     return summary, per_case_logs
 
 
-def build_qualitative_highlights(rec_logs: list[dict], fix_logs: list[dict], sem_logs: list[dict]) -> dict:
+def build_qualitative_highlights(all_logs: dict[str, list[dict]]) -> dict:
     """Chọn tự động 3 trường hợp tiêu biểu: tốt nhất, thất bại/thấp nhất, khác biệt lớn nhất giữa các chiến lược."""
-    best_case = max(rec_logs, key=lambda x: (x["P@3"] + x["R@3"], x["MRR"]))
-    worst_case = min(rec_logs, key=lambda x: (x["Hit@3"], x["MRR"], x["P@3"]))
+    primary_key = "recursive" if "recursive" in all_logs else next(iter(all_logs))
+    primary_logs = all_logs[primary_key]
 
-    diffs = []
-    for r_item, f_item, s_item in zip(rec_logs, fix_logs, sem_logs):
-        mrr_vals = [r_item["MRR"], f_item["MRR"], s_item["MRR"]]
-        p_vals = [r_item["P@3"], f_item["P@3"], s_item["P@3"]]
-        spread = (max(mrr_vals) - min(mrr_vals)) + (max(p_vals) - min(p_vals))
-        diffs.append((spread, r_item, f_item, s_item))
-    _, diff_rec, diff_fix, diff_sem = max(diffs, key=lambda x: x[0])
+    best_case = max(primary_logs, key=lambda x: (x["P@3"] + x["R@3"], x["MRR"]))
+    worst_case = min(primary_logs, key=lambda x: (x["Hit@3"], x["MRR"], x["P@3"]))
+
+    strategies = list(all_logs.keys())
+    diff_entry = {}
+    if len(strategies) >= 2:
+        best_spread = -1.0
+        for idx in range(len(primary_logs)):
+            mrr_vals = [all_logs[s][idx]["MRR"] for s in strategies]
+            p_vals = [all_logs[s][idx]["P@3"] for s in strategies]
+            spread = (max(mrr_vals) - min(mrr_vals)) + (max(p_vals) - min(p_vals))
+            if spread > best_spread:
+                best_spread = spread
+                diff_entry = {
+                    "id": primary_logs[idx]["id"],
+                    "question": primary_logs[idx]["question"],
+                    **{
+                        s: {
+                            "P@3": all_logs[s][idx]["P@3"],
+                            "R@3": all_logs[s][idx]["R@3"],
+                            "MRR": all_logs[s][idx]["MRR"],
+                        }
+                        for s in strategies
+                    },
+                }
 
     return {
-        "best_case_recursive": {
+        f"best_case_{primary_key}": {
             "id": best_case["id"],
             "question": best_case["question"],
             "P@3": best_case["P@3"],
@@ -171,7 +231,7 @@ def build_qualitative_highlights(rec_logs: list[dict], fix_logs: list[dict], sem
             "MRR": best_case["MRR"],
             "retrieved": best_case["retrieved"],
         },
-        "weakest_or_failure_case_recursive": {
+        f"weakest_or_failure_case_{primary_key}": {
             "id": worst_case["id"],
             "question": worst_case["question"],
             "P@3": worst_case["P@3"],
@@ -179,20 +239,97 @@ def build_qualitative_highlights(rec_logs: list[dict], fix_logs: list[dict], sem
             "MRR": worst_case["MRR"],
             "retrieved": worst_case["retrieved"],
         },
-        "largest_strategy_difference": {
-            "id": diff_rec["id"],
-            "question": diff_rec["question"],
-            "recursive": {"P@3": diff_rec["P@3"], "R@3": diff_rec["R@3"], "MRR": diff_rec["MRR"]},
-            "fixed": {"P@3": diff_fix["P@3"], "R@3": diff_fix["R@3"], "MRR": diff_fix["MRR"]},
-            "semantic": {"P@3": diff_sem["P@3"], "R@3": diff_sem["R@3"], "MRR": diff_sem["MRR"]},
-        },
+        "largest_strategy_difference": diff_entry,
     }
 
 
+def write_markdown_report(comparison: dict, output_path: Path):
+    """Tạo báo cáo đánh giá Markdown tổng hợp đáp ứng mục 3.3, 3.4 và 6.3."""
+    lines = [
+        "# Báo cáo Đánh giá Hệ thống Hybrid RAG (Trợ lý Nghiên cứu Đa Tài Liệu)",
+        "",
+        "## 1. Cấu hình Retrieval & Chunking",
+        "- **Phương án Retrieval (Mục 3.3)**: Hybrid Search — kết hợp Semantic Search (`FAISS IndexFlatIP`, cosine similarity) và Keyword Search (`BM25Okapi`) trên cùng tập chunk và cùng hệ thống `chunk_id`.",
+        f"- **Embedding Model**: `{EMBED_MODEL_NAME}`",
+        "- **Reciprocal Rank Fusion (RRF)**: `BM25 Top-8` + `FAISS Top-8` → RRF (`rrf_k=60`) → chọn `Top-3` (eval) / `Top-5` (UI).",
+        "- **Chiến lược Chunking**: `recursive` (chiến lược chính được chọn, `chunk_size=800`, `overlap=120`) đối chiếu với `fixed` (baseline theo mục 6.3).",
+        "",
+        "## 2. Kết quả định lượng theo Chiến lược Chunking (Hybrid Search, K=3)",
+        "| Chiến lược | Tổng Chunks | Độ dài TB | Precision@3 | Recall@3 | Hit@3 | MRR | nDCG@3 | Latency (ms) | Context Tokens |",
+        "| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |",
+    ]
+
+    for strat, s in comparison["chunking_summaries"].items():
+        lines.append(
+            f"| `{strat}` | {s['total_chunks']} | {s['avg_chunk_len']} | {s['Precision@3']} | "
+            f"{s['Recall@3']} | {s['Hit@3']} | {s['MRR']} | {s['nDCG@3']} | {s['Avg_Latency_ms']} | {s['Avg_Context_Tokens_Est']} |"
+        )
+
+    lines.extend(
+        [
+            "",
+            "## 3. Lý do chọn Hybrid Search (Đối chiếu BM25 vs FAISS vs Hybrid RRF trên Recursive)",
+            "| Phương pháp | Precision@3 | Recall@3 | Hit@3 | MRR | nDCG@3 | Latency (ms) |",
+            "| :--- | :---: | :---: | :---: | :---: | :---: | :---: |",
+        ]
+    )
+    for mode, s in comparison["retrieval_mode_summaries"].items():
+        lines.append(
+            f"| `{mode}` | {s['Precision@3']} | {s['Recall@3']} | {s['Hit@3']} | {s['MRR']} | {s['nDCG@3']} | {s['Avg_Latency_ms']} |"
+        )
+
+    has_llm = any("LLM_Judge" in s for s in comparison["chunking_summaries"].values())
+    if has_llm:
+        lines.extend(
+            [
+                "",
+                "## 4. Đánh giá Chất lượng Câu trả lời & Citation Correctness (LLM Judge)",
+                "| Chiến lược | Grounding Rate | Correctness (/5) | Completeness (/5) | Faithfulness (/5) | Citation Correctness (/5) | All Citations Supported |",
+                "| :--- | :---: | :---: | :---: | :---: | :---: | :---: |",
+            ]
+        )
+        for strat, s in comparison["chunking_summaries"].items():
+            j = s.get("LLM_Judge", {})
+            lines.append(
+                f"| `{strat}` | {s.get('Avg_Citation_Grounding_Rate', 'N/A')} | "
+                f"{j.get('Avg_Correctness_5', 'N/A')} | {j.get('Avg_Completeness_5', 'N/A')} | "
+                f"{j.get('Avg_Faithfulness_5', 'N/A')} | {j.get('Avg_Citation_Correctness_5', 'N/A')} | "
+                f"{j.get('All_Citations_Supported_Rate', 'N/A')} |"
+            )
+
+    hl = comparison["qualitative_highlights"]
+    lines.extend(
+        [
+            "",
+            "## 5. Phân tích 03 trường hợp tiêu biểu",
+            "```json",
+            json.dumps(hl, indent=2, ensure_ascii=False),
+            "```",
+            "",
+        ]
+    )
+    output_path.write_text("\n".join(lines), encoding="utf-8")
+
+
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Đánh giá hệ thống Hybrid RAG theo giáo trình Buổi 1-4")
-    parser.add_argument("--eval-llm", action="store_true", help="Chạy thêm bước sinh câu trả lời LLM và kiểm tra citation")
+    parser = argparse.ArgumentParser(description="Đánh giá hệ thống Hybrid RAG theo đề tài")
+    parser.add_argument("--eval-llm", action="store_true", help="Sinh câu trả lời LLM và chấm điểm Citation Correctness")
+    parser.add_argument("--skip-judge", action="store_true", help="Bỏ qua bước LLM Judge để tiết kiệm quota API (vẫn đo Citation Grounding)")
     parser.add_argument("--model", type=str, default=DEFAULT_MODEL, help="Tên model Gemini sử dụng khi --eval-llm")
+    parser.add_argument(
+        "--strategies",
+        nargs="+",
+        default=["recursive", "fixed"],
+        choices=["recursive", "fixed"],
+        help="Danh sách chiến lược chunking cần đánh giá (chính + baseline)",
+    )
+    parser.add_argument(
+        "--llm-strategies",
+        nargs="+",
+        default=["recursive"],
+        choices=["recursive", "fixed"],
+        help="Chỉ chạy --eval-llm trên các chiến lược này để tiết kiệm quota Free Tier (mặc định: recursive)",
+    )
     args = parser.parse_args()
 
     pages = load_pdfs_with_metadata("data/pdfs", "data/metadata.json")
@@ -207,22 +344,19 @@ if __name__ == "__main__":
     rec_retriever = None
     rec_chunks = None
 
-    for strat in ["recursive", "fixed", "semantic"]:
+    for strat in args.strategies:
         chunks = build_chunks(
             pages,
             strategy=strat,
             chunk_size=800,
             overlap=120,
-            breakpoint_percentile=80,
-            min_chars=250,
-            max_chars=900,
-            embedder=embedder,
         )
         retriever = HybridRetriever(chunks, model_name=EMBED_MODEL_NAME, embedder=embedder)
         if strat == "recursive":
             rec_retriever = retriever
             rec_chunks = chunks
 
+        run_llm_for_strat = args.eval_llm and (strat in args.llm_strategies)
         summary, logs = evaluate_retriever_on_cases(
             retriever,
             chunks,
@@ -230,7 +364,8 @@ if __name__ == "__main__":
             strategy=strat,
             mode="hybrid",
             k=3,
-            eval_llm=args.eval_llm,
+            eval_llm=run_llm_for_strat,
+            run_judge=not args.skip_judge,
             model_name=args.model,
         )
         all_summaries[strat] = summary
@@ -242,24 +377,24 @@ if __name__ == "__main__":
             encoding="utf-8",
         )
 
-    # So sánh thêm 3 phương pháp Retrieval (Keyword BM25 vs Semantic FAISS vs Hybrid RRF) theo Buổi 3
     retrieval_modes_summary = {}
-    for mode in ["keyword", "semantic", "hybrid"]:
-        mode_summary, _ = evaluate_retriever_on_cases(
-            rec_retriever,
-            rec_chunks,
-            test_cases,
-            strategy="recursive",
-            mode=mode,
-            k=3,
-            eval_llm=False,
-        )
-        retrieval_modes_summary[mode] = mode_summary
+    if rec_retriever is not None:
+        for mode in ["keyword", "semantic", "hybrid"]:
+            mode_summary, _ = evaluate_retriever_on_cases(
+                rec_retriever,
+                rec_chunks,
+                test_cases,
+                strategy="recursive",
+                mode=mode,
+                k=3,
+                eval_llm=False,
+            )
+            retrieval_modes_summary[mode] = mode_summary
 
-    print("\n=== SO SÁNH 3 PHƯƠNG PHÁP RETRIEVAL (TRÊN RECURSIVE CHUNKS) ===")
-    print(json.dumps(retrieval_modes_summary, indent=2, ensure_ascii=False))
+        print("\n=== SO SÁNH 3 PHƯƠNG PHÁP RETRIEVAL (TRÊN RECURSIVE CHUNKS) ===")
+        print(json.dumps(retrieval_modes_summary, indent=2, ensure_ascii=False))
 
-    highlights = build_qualitative_highlights(all_logs["recursive"], all_logs["fixed"], all_logs["semantic"])
+    highlights = build_qualitative_highlights(all_logs)
     comparison = {
         "chunking_summaries": all_summaries,
         "retrieval_mode_summaries": retrieval_modes_summary,
@@ -269,5 +404,6 @@ if __name__ == "__main__":
         json.dumps(comparison, indent=2, ensure_ascii=False),
         encoding="utf-8",
     )
+    write_markdown_report(comparison, Path("eval/evaluation_report.md"))
     print("\n=== 3 TRƯỜNG HỢP PHÂN TÍCH ĐỊNH TÍNH ===")
     print(json.dumps(highlights, indent=2, ensure_ascii=False))

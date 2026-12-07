@@ -9,8 +9,16 @@
     "Hit@3": 0.8667,
     "MRR": 0.7111,
     "nDCG@3": 0.5578,
-    "Avg_Latency_ms": 29.7,
-    "Avg_Context_Tokens_Est": 582.5
+    "Avg_Latency_ms": 29.0,
+    "Avg_Context_Tokens_Est": 582.3,
+    "Avg_Citation_Grounding_Rate": 1.0,
+    "LLM_Judge": {
+      "Avg_Correctness_5": 4.67,
+      "Avg_Completeness_5": 4.67,
+      "Avg_Faithfulness_5": 4.75,
+      "Avg_Citation_Correctness_5": 4.75,
+      "All_Citations_Supported_Rate": 0.9167
+    }
   },
   "details": [
     {
@@ -28,7 +36,7 @@
           "chunk_id": 1243,
           "source": "paper_ner.pdf",
           "page": 7,
-          "section": "86.69 AnatEM",
+          "section": "EXPERIMENTAL SETTINGS",
           "score": 0.03279,
           "relevant": true
         },
@@ -36,7 +44,7 @@
           "chunk_id": 1258,
           "source": "paper_ner.pdf",
           "page": 9,
-          "section": "47.5 UniNER-7B",
+          "section": "6 CONCLUSION",
           "score": 0.03009,
           "relevant": false
         },
@@ -48,7 +56,23 @@
           "score": 0.01613,
           "relevant": true
         }
-      ]
+      ],
+      "llm_called": true,
+      "model_used": "gemini-3.5-flash-lite",
+      "answer": "Dựa trên các tài liệu được cung cấp, phương pháp huấn luyện và điểm F1 trung bình của các mô hình UniNER-7B và UniNER-13B được thể hiện như sau:\n\n* **Phương pháp huấn luyện:** Các mô hình UniNER-7B và UniNER-13B được huấn luyện thông qua phương pháp chưng cất mục tiêu (targeted distillation) từ các đầu vào đa dạng của các mô hình ngôn ngữ lớn (Large Language Models) [Zhou et al., 2024, EXPERIMENTAL SETTINGS, trang 7].\n* **Điểm F1 trung bình trên tập đánh giá zero-shot:** \n  * Mô hình UniNER-7B đạt điểm F1 trung bình là 41.7% [Zhou et al., 2024, EXPERIMENTAL SETTINGS, trang 7].\n  * Mô hình UniNER-13B đạt điểm F1 trung bình là 43.4% [Zhou et al., 2024, EXPERIMENTAL SETTINGS, trang 7].",
+      "citation_check": {
+        "total_citations": 3,
+        "valid_citations": 3,
+        "citation_grounding_rate": 1.0
+      },
+      "llm_judge": {
+        "correctness": 5,
+        "completeness": 5,
+        "faithfulness": 5,
+        "citation_correctness": 5,
+        "all_citations_supported": true,
+        "comment": "Câu trả lời chính xác, đầy đủ, hoàn toàn dựa trên ngữ cảnh và trích dẫn nguồn đúng quy định."
+      }
     },
     {
       "id": "KW-02",
@@ -59,7 +83,7 @@
       "Hit@3": 1.0,
       "MRR": 0.333,
       "nDCG@3": 0.307,
-      "context_tokens_est": 696,
+      "context_tokens_est": 698,
       "retrieved": [
         {
           "chunk_id": 1177,
@@ -73,7 +97,7 @@
           "chunk_id": 1194,
           "source": "paper_lora.pdf",
           "page": 24,
-          "section": "2 Learning Rate",
+          "section": "H.1 CORRELATION BETWEEN LORA MODULES",
           "score": 0.01639,
           "relevant": false
         },
@@ -85,7 +109,23 @@
           "score": 0.01639,
           "relevant": true
         }
-      ]
+      ],
+      "llm_called": true,
+      "model_used": "gemini-3.5-flash-lite",
+      "answer": "Dựa trên các tài liệu được cung cấp, cấu hình LoRA (bao gồm rank $r_q, r_v$ và hệ số tỷ lệ $\\alpha$) trong các thực nghiệm trên RoBERTa (thuộc benchmark GLUE) được thiết lập như sau:\n\n* Đối với **RoBERTa base**: Cấu hình LoRA sử dụng $r_q = r_v = 8$ và hệ số $\\alpha$ (LoRA $\\alpha$) bằng $8$ [Hu et al., 2022, Method, trang 19].\n* Đối với **RoBERTa large** và **RoBERTa large $\\dagger$**: Cấu hình LoRA sử dụng $r_q = r_v = 8$ và hệ số $\\alpha$ (LoRA $\\alpha$) bằng $16$ [Hu et al., 2022, Method, trang 19].",
+      "citation_check": {
+        "total_citations": 2,
+        "valid_citations": 2,
+        "citation_grounding_rate": 1.0
+      },
+      "llm_judge": {
+        "correctness": 5,
+        "completeness": 5,
+        "faithfulness": 5,
+        "citation_correctness": 5,
+        "all_citations_supported": true,
+        "comment": "Câu trả lời hoàn toàn chính xác, đầy đủ và được trích dẫn đúng nguồn gốc từ ngữ cảnh."
+      }
     },
     {
       "id": "KW-03",
@@ -102,7 +142,7 @@
           "chunk_id": 1329,
           "source": "paper_rag.pdf",
           "page": 3,
-          "section": "2.1 Models",
+          "section": "2 Methods",
           "score": 0.03226,
           "relevant": true
         },
@@ -110,7 +150,7 @@
           "chunk_id": 1332,
           "source": "paper_rag.pdf",
           "page": 3,
-          "section": "2.1 Models",
+          "section": "2 Methods",
           "score": 0.03178,
           "relevant": true
         },
@@ -118,11 +158,27 @@
           "chunk_id": 1327,
           "source": "paper_rag.pdf",
           "page": 3,
-          "section": "2.1 Models",
+          "section": "2 Methods",
           "score": 0.03055,
           "relevant": true
         }
-      ]
+      ],
+      "llm_called": true,
+      "model_used": "gemini-3.5-flash-lite",
+      "answer": "Dựa trên các tài liệu được cung cấp, kiến trúc RAG của Lewis et al. sử dụng các thành phần sau:\n\n* **Generator:** Sử dụng mô hình BART làm generator, trong đó các tham số của BART được gọi là bộ nhớ tham số (parametric memory) [Lewis et al., 2020, Section 2 Methods, trang 3]. \n* **Retriever:** Được kết hợp cùng với generator và được huấn luyện đồng thời (end-to-end) mà không cần giám sát trực tiếp về tài liệu nào nên được truy xuất [Lewis et al., 2020, Section 2 Methods, trang 3].\n\nTuy nhiên, tài liệu hiện tại không cung cấp thông tin cụ thể về số lượng tham số chính xác ở generator (BART) [Lewis et al., 2020, Section 2 Methods, trang 3].",
+      "citation_check": {
+        "total_citations": 3,
+        "valid_citations": 3,
+        "citation_grounding_rate": 1.0
+      },
+      "llm_judge": {
+        "correctness": 5,
+        "completeness": 5,
+        "faithfulness": 5,
+        "citation_correctness": 5,
+        "all_citations_supported": true,
+        "comment": "Câu trả lời chính xác, đầy đủ dựa hoàn toàn trên ngữ cảnh được cung cấp và trích dẫn nguồn đúng đắn."
+      }
     },
     {
       "id": "KW-04",
@@ -159,7 +215,15 @@
           "score": 0.03132,
           "relevant": false
         }
-      ]
+      ],
+      "llm_called": false,
+      "model_used": "gemini-4-hydrogen",
+      "answer": "⚠️ Không gọi được Gemini API (mã lỗi 429: hết quota Free Tier hoặc quá tải). Vui lòng thử lại sau hoặc đổi API key khác.\n\nNgữ cảnh đã truy xuất:\n\n[Nguồn 1 | File: paper_ner.pdf | Strategy: recursive | Chunk ID: 1211 | Authors: Zhou et al. | Year: 2024 | Title: UniversalNER: Targeted Distillation from Large Language Models for Open Named Entity Recognition | Section: 2 RELATED WORK | Trang: 2]\nand conduct instruction-tuning on LLaMA (Touvron et al., 2023a) to distill the\nUniversalNER models (UniNER in short). To facilitate a thorough evaluation, we assemble the largest and most diverse NER benchmark to\ndate (UniversalNER benchmark), comprising 43 datasets across 9 domains such as biomedicine,\nprogramming, social media, law, finance. On zero-shot NER, LLaMA and Alpaca perform poorly\non this benchmark (close to zero F1). Vicuna performs much better by comparison, but still trails\nChatGPT by over 20 absolute points in average F1. By contrast, UniversalNER attains state-ofthe-art NER accuracy across tens of thousands of entity types in the UniversalNER benchmark,\noutperforming Vicuna by over 30 absolute points in average F1. With a tiny fraction of parameters,\n\n---\n\n[Nguồn 2 | File: paper_ner.pdf | Strategy: recursive | Chunk ID: 1205 | Authors: Zhou et al. | Year: 2024 | Title: UniversalNER: Targeted Distillation from Large Lang",
+      "citation_check": {
+        "total_citations": 0,
+        "valid_citations": 0,
+        "citation_grounding_rate": 0.0
+      }
     },
     {
       "id": "KW-05",
@@ -170,13 +234,13 @@
       "Hit@3": 1.0,
       "MRR": 0.5,
       "nDCG@3": 0.631,
-      "context_tokens_est": 568,
+      "context_tokens_est": 567,
       "retrieved": [
         {
           "chunk_id": 1243,
           "source": "paper_ner.pdf",
           "page": 7,
-          "section": "86.69 AnatEM",
+          "section": "EXPERIMENTAL SETTINGS",
           "score": 0.03252,
           "relevant": false
         },
@@ -184,7 +248,7 @@
           "chunk_id": 1252,
           "source": "paper_ner.pdf",
           "page": 8,
-          "section": "13.0 Vicuna-13B",
+          "section": "ANALYSIS",
           "score": 0.03101,
           "relevant": true
         },
@@ -192,11 +256,27 @@
           "chunk_id": 1249,
           "source": "paper_ner.pdf",
           "page": 7,
-          "section": "86.69 AnatEM",
+          "section": "EXPERIMENTAL SETTINGS",
           "score": 0.0303,
           "relevant": false
         }
-      ]
+      ],
+      "llm_called": true,
+      "model_used": "gemini-3.5-flash-lite",
+      "answer": "Tài liệu hiện tại không cung cấp đủ thông tin để trả lời câu hỏi này. (Nội dung ngữ cảnh có đề cập đến Table 4 về nghiên cứu cắt bỏ - ablation study cho các chiến lược lấy mẫu âm tính của UniNER-7B [Zhou et al., 2024, ANALYSIS, trang 8], nhưng không cung cấp dữ liệu điểm F1 trung bình trên bảng đánh giá out-of-domain Table 3 cho cả UniNER-7B và UniNER-13B ở thiết lập zero-shot).",
+      "citation_check": {
+        "total_citations": 1,
+        "valid_citations": 1,
+        "citation_grounding_rate": 1.0
+      },
+      "llm_judge": {
+        "correctness": 1,
+        "completeness": 1,
+        "faithfulness": 2,
+        "citation_correctness": 2,
+        "all_citations_supported": false,
+        "comment": "Câu trả lời đã bỏ sót thông tin về điểm F1 trung bình (41.7% và 43.4%) đã có sẵn trong Nguồn 1 của ngữ cảnh."
+      }
     },
     {
       "id": "SEM-01",
@@ -207,7 +287,7 @@
       "Hit@3": 1.0,
       "MRR": 1.0,
       "nDCG@3": 0.704,
-      "context_tokens_est": 569,
+      "context_tokens_est": 567,
       "retrieved": [
         {
           "chunk_id": 1315,
@@ -221,7 +301,7 @@
           "chunk_id": 1350,
           "source": "paper_rag.pdf",
           "page": 6,
-          "section": "46.8 DPR [26]",
+          "section": "4 Results",
           "score": 0.01639,
           "relevant": false
         },
@@ -229,11 +309,27 @@
           "chunk_id": 1361,
           "source": "paper_rag.pdf",
           "page": 7,
-          "section": "4.5 Additional Results",
+          "section": "4 Results",
           "score": 0.01613,
           "relevant": true
         }
-      ]
+      ],
+      "llm_called": true,
+      "model_used": "gemini-3.5-flash-lite",
+      "answer": "Dựa trên các tài liệu được cung cấp, cách mà kiến trúc RAG giải quyết vấn đề giảm thiểu tình trạng mô hình tự bịa đặt thông tin sai thực tế (hallucination) và cập nhật kiến thức mới được thể hiện như sau:\n\n* **Giảm thiểu tình trạng bịa đặt thông tin (hallucination):** \n  Về mặt định tính, các mô hình RAG ít bịa đặt hơn (hallucinate less) và tạo ra văn bản chính xác về mặt thực tế thường xuyên hơn so với mô hình BART [Lewis et al., 2020, Section 4 Results, trang 6].\n\n* **Cập nhật kiến thức mới:** \n  Một ưu điểm của các mô hình bộ nhớ phi tham số (non-parametric memory) như RAG là kiến thức có thể được cập nhật dễ dàng tại thời điểm kiểm tra (test time) [Lewis et al., 2020, Section 4 Results, trang 7]. Ngược lại, các mô hình chỉ sử dụng bộ nhớ tham số (parametric-only) như T5 hoặc BART cần phải được huấn luyện thêm để cập nhật hành vi của chúng khi thế giới thay đổi [Lewis et al., 2020, Section 4 Results, trang 7]. Ví dụ, khả năng này có thể được thể hiện bằng cách xây dựng một chỉ mục (index) mới từ các nguồn dữ liệu Wikipedia ở các mốc thời gian khác nhau (như so sánh giữa bản dump tháng 12 năm 2016 và tháng 12 năm 2018) để cập nhật thông tin về các nhà lãnh đạo thế giới [Lewis et al., 2020, Section 4 Results, trang 7].",
+      "citation_check": {
+        "total_citations": 4,
+        "valid_citations": 4,
+        "citation_grounding_rate": 1.0
+      },
+      "llm_judge": {
+        "correctness": 5,
+        "completeness": 5,
+        "faithfulness": 5,
+        "citation_correctness": 5,
+        "all_citations_supported": true,
+        "comment": "Câu trả lời hoàn toàn chính xác, đầy đủ, bám sát ngữ cảnh và trích dẫn nguồn hoàn toàn chính xác."
+      }
     },
     {
       "id": "SEM-02",
@@ -244,13 +340,13 @@
       "Hit@3": 1.0,
       "MRR": 1.0,
       "nDCG@3": 0.469,
-      "context_tokens_est": 602,
+      "context_tokens_est": 601,
       "retrieved": [
         {
           "chunk_id": 1254,
           "source": "paper_ner.pdf",
           "page": 8,
-          "section": "13.0 Vicuna-13B",
+          "section": "ANALYSIS",
           "score": 0.032,
           "relevant": true
         },
@@ -270,7 +366,23 @@
           "score": 0.03054,
           "relevant": false
         }
-      ]
+      ],
+      "llm_called": true,
+      "model_used": "gemini-3.5-flash-lite",
+      "answer": "Dựa trên tài liệu được cung cấp, cơ chế lấy mẫu âm theo tần suất (frequency-based negative sampling) đóng vai trò cốt lõi trong quá trình tinh chỉnh hướng dẫn (instruction tuning) và đã đạt được các kết quả sau:\n\n* **Nâng cao hiệu suất của mô hình:** Phương pháp lấy mẫu âm theo tần suất đem lại kết quả tốt nhất trong các phương pháp được thử nghiệm [Zhou et al., 2024, ANALYSIS, trang 8].\n* **Vượt trội hơn các phương pháp khác:** Phương pháp này vượt trội hơn so với việc không dùng lấy mẫu (no sampling) và lấy mẫu đồng đều (uniform sampling) với các mức cải thiện lần lượt là 21,9% và 5,7% [Zhou et al., 2024, ANALYSIS, trang 8].\n* **Khẳng định vai trò quan trọng:** Những phát hiện này nhấn mạnh vai trò quan trọng của việc lấy mẫu âm trong quá trình tinh chỉnh hướng dẫn, đồng thời xác định lấy mẫu theo tần suất là phương pháp hiệu quả nhất để nâng cao hiệu suất của mô hình trong nghiên cứu [Zhou et al., 2024, ANALYSIS, trang 8].",
+      "citation_check": {
+        "total_citations": 3,
+        "valid_citations": 3,
+        "citation_grounding_rate": 1.0
+      },
+      "llm_judge": {
+        "correctness": 5,
+        "completeness": 5,
+        "faithfulness": 5,
+        "citation_correctness": 5,
+        "all_citations_supported": true,
+        "comment": "Câu trả lời chính xác, bám sát ngữ cảnh, trích dẫn đầy đủ và tuân thủ tuyệt đối các nguồn tài liệu được cung cấp."
+      }
     },
     {
       "id": "SEM-03",
@@ -281,7 +393,7 @@
       "Hit@3": 1.0,
       "MRR": 1.0,
       "nDCG@3": 0.704,
-      "context_tokens_est": 612,
+      "context_tokens_est": 609,
       "retrieved": [
         {
           "chunk_id": 1063,
@@ -295,7 +407,7 @@
           "chunk_id": 1092,
           "source": "paper_lora.pdf",
           "page": 5,
-          "section": "4.2 APPLYING LORA TO TRANSFORMER",
+          "section": "5 EMPIRICAL EXPERIMENTS",
           "score": 0.01639,
           "relevant": false
         },
@@ -307,7 +419,23 @@
           "score": 0.01613,
           "relevant": true
         }
-      ]
+      ],
+      "llm_called": true,
+      "model_used": "gemini-3.5-flash-lite",
+      "answer": "Dựa trên các tài liệu được cung cấp, việc đóng băng trọng số gốc và chỉ cập nhật các ma trận hạng thấp trong LoRA mang lại các lợi ích về tiết kiệm bộ nhớ GPU và không gây thêm độ trễ khi suy luận như sau:\n\n* **Tiết kiệm bộ nhớ GPU:** Việc huấn luyện trở nên hiệu quả hơn và giảm rào cản phần cứng lên đến 3 lần khi sử dụng các thuật toán tối ưu thích ứng (adaptive optimizers), bởi vì chúng ta không cần tính toán độ dốc (gradients) hoặc duy trì trạng thái của trình tối ưu hóa (optimizer states) cho hầu hết các tham số. Thay vào đó, hệ thống chỉ tối ưu hóa các ma trận hạng thấp được chèn vào và có kích thước nhỏ hơn rất nhiều [Hu et al., 2022, Section 2, trang 2]. Ngoài ra, so với GPT-3 175B được tinh chỉnh bằng Adam, LoRA có thể giảm yêu cầu về bộ nhớ GPU đi 3 lần [Hu et al., 2022, Section ABSTRACT, trang 1].\n* **Không gây thêm độ trễ khi suy luận:** Thiết kế tuyến tính đơn giản của LoRA cho phép hợp nhất các ma trận có thể huấn luyện (trainable matrices) với các trọng số đã được đóng băng (frozen weights) [Hu et al., 2022, Section 2, trang 2], nhờ đó không làm phát sinh thêm độ trễ khi suy luận không giống như các phương pháp adapter truyền thống [Hu et al., 2022, Section ABSTRACT, trang 1].",
+      "citation_check": {
+        "total_citations": 4,
+        "valid_citations": 4,
+        "citation_grounding_rate": 1.0
+      },
+      "llm_judge": {
+        "correctness": 5,
+        "completeness": 5,
+        "faithfulness": 5,
+        "citation_correctness": 5,
+        "all_citations_supported": true,
+        "comment": "Câu trả lời chính xác, đầy đủ, bám sát ngữ cảnh và trích dẫn nguồn đúng hoàn toàn."
+      }
     },
     {
       "id": "SEM-04",
@@ -318,13 +446,13 @@
       "Hit@3": 1.0,
       "MRR": 1.0,
       "nDCG@3": 1.0,
-      "context_tokens_est": 638,
+      "context_tokens_est": 640,
       "retrieved": [
         {
           "chunk_id": 1328,
           "source": "paper_rag.pdf",
           "page": 3,
-          "section": "2.1 Models",
+          "section": "2 Methods",
           "score": 0.03128,
           "relevant": true
         },
@@ -332,7 +460,7 @@
           "chunk_id": 1334,
           "source": "paper_rag.pdf",
           "page": 4,
-          "section": "2.5 Decoding",
+          "section": "3 Experiments",
           "score": 0.03101,
           "relevant": true
         },
@@ -340,11 +468,27 @@
           "chunk_id": 1365,
           "source": "paper_rag.pdf",
           "page": 8,
-          "section": "91.6 RAG-Sequence-BM25",
+          "section": "5 Related Work",
           "score": 0.02941,
           "relevant": false
         }
-      ]
+      ],
+      "llm_called": true,
+      "model_used": "gemini-3.5-flash-lite",
+      "answer": "Dựa trên các tài liệu được cung cấp, sự khác biệt giữa hai mô hình RAG-Sequence và RAG-Token trong cách sử dụng tài liệu truy xuất và giải mã (decoding) được thể hiện như sau:\n\n*   **Mô hình RAG-Sequence:** \n    *   *Cách sử dụng tài liệu truy xuất:* Mô hình này sử dụng cùng một tài liệu được truy xuất để tạo ra toàn bộ chuỗi đầu ra [Lewis et al., 2020, Section 2 Methods, trang 3]. Về mặt kỹ thuật, nó coi tài liệu được truy xuất như một biến ẩn duy nhất được biên biên hóa (marginalized) để thu được xác suất seq2seq $p(y|x)$ thông qua phép xấp xỉ top-K [Lewis et al., 2020, Section 2 Methods, trang 3].\n    *   *Cách giải mã (decoding):* Do hàm hợp lý $p(y|x)$ không phân rã thành xác suất trên từng token thông thường, ta không thể giải quyết bằng một tìm kiếm chùm (beam search) đơn lẻ [Lewis et al., 2020, Section 3 Experiments, trang 4]. Thay vào đó, mô hình chạy beam search cho từng tài liệu $z$, chấm điểm mỗi giả thuyết bằng $p_\\theta(y_i|x, z, y_{1:i-1})$ để tạo ra một tập hợp các giả thuyết $Y$ [Lewis et al., 2020, Section 3 Experiments, trang 4].\n\n*   **Mô hình RAG-Token:** \n    *   *Cách sử dụng tài liệu truy xuất và giải mã:* Mô hình RAG-Token có thể được xem như một bộ tạo seq2seq tự hồi tiếp (autoregressive) chuẩn với xác suất chuyển đổi $p'_\\theta(y_i|x, y_{1:i-1}) = \\sum_{z \\in \\text{top-k}(p(\\cdot|x))} p_\\eta(z_i|x) p_\\theta(y_i|x, z_i, y_{1:i-1})$ [Lewis et al., 2020, Section 3 Experiments, trang 4]. Để giải mã, ta có thể cắm trực tiếp xác suất chuyển đổi $p'_\\theta(y_i|x, y_{1:i-1})$ này vào một bộ giải mã chùm (beam decoder) chuẩn [Lewis et al., 2020, Section 3 Experiments, trang 4].",
+      "citation_check": {
+        "total_citations": 6,
+        "valid_citations": 6,
+        "citation_grounding_rate": 1.0
+      },
+      "llm_judge": {
+        "correctness": 5,
+        "completeness": 5,
+        "faithfulness": 5,
+        "citation_correctness": 5,
+        "all_citations_supported": true,
+        "comment": "Câu trả lời chính xác, đầy đủ, hoàn toàn dựa trên ngữ cảnh và trích dẫn đúng nguồn gốc."
+      }
     },
     {
       "id": "SEM-05",
@@ -355,7 +499,7 @@
       "Hit@3": 1.0,
       "MRR": 0.333,
       "nDCG@3": 0.307,
-      "context_tokens_est": 624,
+      "context_tokens_est": 625,
       "retrieved": [
         {
           "chunk_id": 1205,
@@ -377,11 +521,20 @@
           "chunk_id": 1228,
           "source": "paper_ner.pdf",
           "page": 4,
-          "section": "3.2 INSTRUCTION TUNING",
+          "section": "3 MISSION-FOCUSED INSTRUCTION TUNING",
           "score": 0.01639,
           "relevant": true
         }
-      ]
+      ],
+      "llm_called": true,
+      "model_used": "gemini-3.5-flash-lite",
+      "answer": "Dựa trên các tài liệu được cung cấp, dưới đây là thông tin về cách UniversalNER định dạng dữ liệu huấn luyện theo kiểu hội thoại (conversation-style):\n\n* **Định dạng dữ liệu huấn luyện theo kiểu hội thoại:** \n  * Mô hình sử dụng một mẫu (template) áp dụng định dạng tinh chỉnh theo phong cách hội thoại (conversation-style tuning) [Zhou et al., 2024, Section 3 MISSION-FOCUSED INSTRUCTION TUNING, trang 4].\n  * Trong phương pháp này, mô hình ngôn ngữ được cung cấp một đoạn văn bản đầu vào là $X_{passage}$ [Zhou et al., 2024, Section 3 MISSION-FOCUSTER INSTRUCTION TUNING, trang 4]. \n  * Tiếp theo, đối với mỗi loại thực thể $t_i$ xuất hiện trong đầu ra, nó được chuyển đổi thành một truy vấn bằng ngôn ngữ tự nhiên có dạng \"What describes $t_i$?\" [Zhou et al., 2024, Section 3 MISSION-FOCUSED INSTRUCTION TUNING, trang 4].\n  * Sau đó, tinh chỉnh mô hình ngôn ngữ để tạo ra một đầu ra có cấu trúc $y_i$ dưới dạng một danh sách JSON chứa tất cả các thực thể thuộc loại $t_i$ có trong đoạn văn bản [Zhou et al., 2024, Section 3 MISSION-FOCUSED INSTRUCTION TUNING, trang 4].\n  * Các giá trị $y_1, ..., y_T$ được coi là các token vàng (gold tokens) và áp dụng mục tiêu mô hình hóa ngôn ngữ (language modeling objective) trên các token này [Zhou et al., 2024, Section 3 MISSION-FOCUSED INSTRUCTION TUNING, trang 4].\n\nVề vấn đề xử lý xung đột định nghĩa nhãn giữa nhiều bộ dữ liệu, tài liệu hiện tại không cung cấp đủ thông tin để trả lời câu hỏi này.",
+      "citation_check": {
+        "total_citations": 5,
+        "valid_citations": 5,
+        "citation_grounding_rate": 1.0
+      },
+      "llm_judge": null
     },
     {
       "id": "SYN-01",
@@ -418,7 +571,16 @@
           "score": 0.01613,
           "relevant": false
         }
-      ]
+      ],
+      "llm_called": true,
+      "model_used": "gemini-3.5-flash-lite",
+      "answer": "Dựa trên các tài liệu được cung cấp, dưới đây là thông tin về cách thức chuyển đổi tác vụ của LoRA và các tham số/thành phần trong RAG:\n\n* **LoRA (Low-Rank Adaptation):** \n  * Về việc **chuyển đổi tác vụ**, LoRA cho phép chuyển đổi tác vụ một cách nhanh chóng và hiệu quả bằng cách đóng băng mô hình được huấn luyện trước (pre-trained model) và thay thế các ma trận trọng số thích ứng có cấp thấp (low-rank matrices $A$ và $B$). Việc này giúp giảm đáng kể yêu cầu về lưu trữ và chi phí chung (overhead) khi chuyển đổi giữa các tác vụ [Hu et al., 2022, 2 PROBLEM STATEMENT, trang 2] và cho phép chuyển đổi tác vụ nhanh chóng khi được triển khai dưới dạng dịch vụ bằng cách chia sẻ phần lớn các tham số mô hình [Hu et al., 2022, 8 CONCLUSION AND FUTURE WORK, trang 12].\n  * Ngữ cảnh hiện tại không cung cấp thông tin về \"cách thức cập nhật kiến thức mới\" của LoRA.\n\n* **RAG (Retrieval-Augmented Generation):**\n  * Ngữ cảnh hiện tại đề cập đến RAG thông qua các tham số huấn luyện của mô hình, bao gồm các tham số có thể huấn luyện cho bộ mã hóa truy vấn và tài liệu BERT-base của DPR (mỗi bộ có 110 triệu tham số) và 406 triệu tham số có thể huấn luyện từ BART-large, tổng cộng là 626 triệu tham số [Lewis et al., 2020, Broader Impact, trang 18].\n  * Tài liệu hiện tại **không cung cấp đủ thông tin** về cách thức cập nhật kiến thức mới hay cách thức chuyển đổi tác vụ của kiến trúc RAG.",
+      "citation_check": {
+        "total_citations": 3,
+        "valid_citations": 3,
+        "citation_grounding_rate": 1.0
+      },
+      "llm_judge": null
     },
     {
       "id": "SYN-02",
@@ -455,7 +617,23 @@
           "score": 0.03125,
           "relevant": false
         }
-      ]
+      ],
+      "llm_called": true,
+      "model_used": "gemini-3.5-flash-lite",
+      "answer": "Tài liệu hiện tại không cung cấp đủ thông tin để trả lời câu hỏi này, do ngữ cảnh không có bất kỳ thông tin nào về phương pháp LoRA.",
+      "citation_check": {
+        "total_citations": 0,
+        "valid_citations": 0,
+        "citation_grounding_rate": 0.0
+      },
+      "llm_judge": {
+        "correctness": 5,
+        "completeness": 5,
+        "faithfulness": 5,
+        "citation_correctness": 5,
+        "all_citations_supported": true,
+        "comment": "Câu trả lời chính xác vì ngữ cảnh được cung cấp hoàn toàn không chứa thông tin về phương pháp LoRA."
+      }
     },
     {
       "id": "SYN-03",
@@ -488,11 +666,27 @@
           "chunk_id": 1249,
           "source": "paper_ner.pdf",
           "page": 7,
-          "section": "86.69 AnatEM",
+          "section": "EXPERIMENTAL SETTINGS",
           "score": 0.01639,
           "relevant": false
         }
-      ]
+      ],
+      "llm_called": true,
+      "model_used": "gemini-3.5-flash-lite",
+      "answer": "Tài liệu hiện tại không cung cấp đủ thông tin để trả lời câu hỏi này.",
+      "citation_check": {
+        "total_citations": 0,
+        "valid_citations": 0,
+        "citation_grounding_rate": 0.0
+      },
+      "llm_judge": {
+        "correctness": 5,
+        "completeness": 5,
+        "faithfulness": 5,
+        "citation_correctness": 5,
+        "all_citations_supported": true,
+        "comment": "Ngữ cảnh được cung cấp không chứa thông tin về RAG, do đó câu trả lời từ chối chính xác là hoàn toàn phù hợp."
+      }
     },
     {
       "id": "SYN-04",
@@ -529,7 +723,23 @@
           "score": 0.01613,
           "relevant": false
         }
-      ]
+      ],
+      "llm_called": true,
+      "model_used": "gemini-3.5-flash-lite",
+      "answer": "Dựa trên các tài liệu được cung cấp, các nhận định về chi phí suy luận (inference latency) và tài nguyên bộ nhớ được tổng hợp từ từng nguồn như sau:\n\n* **Về chi phí suy luận (inference latency) và các yếu tố ảnh hưởng:**\n  * Theo Hu et al. (2022, Method, trang 17), các lớp adapter có thể gây ra thêm độ trễ (additional latency). Độ trễ này có thể được giảm bớt khi kích thước batch (batch size) của mô hình hoặc độ dài chuỗi (sequence length) đủ lớn để tận dụng tối đa tính song song của phần cứng [Hu et al., 2022, Method, trang 17]. \n  * Tuy nhiên, trong các trường hợp như suy luận trực tuyến (online inference) với kích thước batch nhỏ, độ trễ bổ sung này có thể trở nên đáng kể [Hu et al., 2022, Method, trang 17]. Nghiên cứu đã đo lường độ trễ của một lần chuyển tiếp duy nhất (single forward pass) trên card NVIDIA Quadro RTX8000 bằng cách thay đổi kích thước batch đầu vào, độ dài chuỗi và kích thước nút thắt cổ chai của adapter ($r$) [Hu et al., 2022, Method, trang 17].\n\n* **Về tài nguyên bộ nhớ và đặc điểm xử lý dữ liệu:**\n  * Tài liệu của Balamurugan Balusamy et al. (2024, 8 Mining Data Streams and Frequent Itemset, trang 269) không đề cập trực tiếp đến độ trễ suy luận của mô hình ngôn ngữ, nhưng có so sánh các đặc điểm về bộ nhớ trong ngữ cảnh xử lý luồng dữ liệu (data streams). Cụ thể, tài liệu chỉ ra các đặc điểm đối lập bao gồm việc giới hạn hay không giới hạn mức sử dụng bộ nhớ (Memory usage is unlimited / Memory usage is limited), quyền kiểm soát thứ tự dữ liệu đến, việc lưu trữ hay hủy/lưu trữ dữ liệu sau khi xử lý (Data is discarded or archived after processing), khả năng truy cập ngẫu nhiên hay tuần tự (Random access / Sequential access), và việc quét dữ liệu nhiều lần hay quét đơn (Multiple Scan / Single scan, i.e. data is read only once) [Balamurugan Balusamy et al., 2024, 8 Mining Data Streams and Frequent Itemset, trang 269].\n\n*(Lưu ý: Các kết luận trên được giữ tách bạch theo từng nguồn do nội dung đề cập đến các bối cảnh kỹ thuật khác nhau gồm độ trễ suy luận mô hình và xử lý luồng dữ liệu lớn).*",
+      "citation_check": {
+        "total_citations": 4,
+        "valid_citations": 4,
+        "citation_grounding_rate": 1.0
+      },
+      "llm_judge": {
+        "correctness": 5,
+        "completeness": 5,
+        "faithfulness": 5,
+        "citation_correctness": 5,
+        "all_citations_supported": true,
+        "comment": "Câu trả lời hoàn toàn chính xác, đầy đủ, trung thành với ngữ cảnh và trích dẫn nguồn đúng đắn."
+      }
     },
     {
       "id": "SYN-05",
@@ -540,13 +750,13 @@
       "Hit@3": 1.0,
       "MRR": 1.0,
       "nDCG@3": 0.469,
-      "context_tokens_est": 477,
+      "context_tokens_est": 476,
       "retrieved": [
         {
           "chunk_id": 1240,
           "source": "paper_ner.pdf",
           "page": 6,
-          "section": "60 F1 (%)",
+          "section": "EXPERIMENTAL SETTINGS",
           "score": 0.01639,
           "relevant": true
         },
@@ -566,7 +776,23 @@
           "score": 0.01613,
           "relevant": false
         }
-      ]
+      ],
+      "llm_called": true,
+      "model_used": "gemini-3.5-flash-lite",
+      "answer": "Dựa trên các tài liệu được cung cấp, mô hình nền tảng (backbone model) được sử dụng cho các thí nghiệm chính là:\n\n* **LLaMA2**: Được sử dụng để huấn luyện các mô hình theo lịch trình huấn luyện của Chiang et al. (2023) để đảm bảo so sánh công bằng [Zhou et al., 2024, EXPERIMENTAL SETTINGS, trang 6].\n\nCác tài liệu còn lại không cung cấp thông tin về mô hình nền tảng được sử dụng cho các thí nghiệm chính.",
+      "citation_check": {
+        "total_citations": 1,
+        "valid_citations": 1,
+        "citation_grounding_rate": 1.0
+      },
+      "llm_judge": {
+        "correctness": 5,
+        "completeness": 5,
+        "faithfulness": 5,
+        "citation_correctness": 5,
+        "all_citations_supported": true,
+        "comment": "Câu trả lời chính xác, hoàn toàn dựa trên ngữ cảnh và trích dẫn nguồn đúng đắn."
+      }
     }
   ]
 }

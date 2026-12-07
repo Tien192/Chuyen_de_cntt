@@ -20,6 +20,7 @@ _KNOWN_SECTIONS = (
     "methodology",
     "method",
     "our method",
+    "methods",
     "approach",
     "experiments",
     "experimental setup",
@@ -37,6 +38,10 @@ _KNOWN_SECTIONS = (
     "acknowledgments",
     "references",
     "appendix",
+)
+
+_SECTION_NUM_PATTERN = re.compile(
+    r"^(?:(?:[1-9]|1[0-5])(?:\.(?:[1-9]|1[0-5]))*\.?|[A-Z]\.(?:[1-9]|1[0-5]))\s+[A-ZÀ-Ỹ][^\n]{2,70}$"
 )
 
 
@@ -59,16 +64,19 @@ def _is_section_heading(line: str) -> bool:
         return False
     if line.lower().startswith("published as a conference paper"):
         return False
-    # Tránh khớp câu văn bình thường kết thúc bằng dấu chấm/phẩy/hai chấm dài
     if line.endswith((".", ",", ";")):
         return False
 
-    # Dạng đánh số: "1 Introduction", "3.2 INSTRUCTION TUNING", "A.1 CASE STUDY"
-    if re.match(r"^(?:\d+(?:\.\d+)*\.?|[A-Z]\.\d+)\s+[A-ZÀ-Ỹ][^\n]{2,70}$", line):
+    # Loại trừ các dòng bảng số liệu chứa ký hiệu % hoặc nhiều cụm số
+    if "%" in line or len(re.findall(r"\b\d+(?:\.\d+)?\b", line)) >= 3:
+        return False
+
+    # Dạng đánh số hợp lệ: "1 Introduction", "3.2 INSTRUCTION TUNING", "A.1 CASE STUDY"
+    if _SECTION_NUM_PATTERN.match(line):
         return True
 
-    # Dạng tên section chuẩn đứng riêng trên một dòng (hoặc viết hoa toàn bộ)
-    normalized = re.sub(r"^\d+(?:\.\d+)*\.?\s*", "", line).strip().lower()
+    # Dạng tên section chuẩn đứng riêng trên một dòng
+    normalized = re.sub(r"^(?:[1-9]|1[0-5])(?:\.(?:[1-9]|1[0-5]))*\.?\s*", "", line).strip().lower()
     if normalized in _KNOWN_SECTIONS:
         return True
 
@@ -80,10 +88,12 @@ def detect_section(page_text: str, current_section: str) -> str:
     lines = [line.strip() for line in page_text.split("\n") if line.strip()]
     for idx, line_clean in enumerate(lines):
         # Xử lý trường hợp PyMuPDF tách số mục và tên mục thành 2 dòng liên tiếp (vd: "3\nOUR METHOD")
-        if re.match(r"^(?:\d+(?:\.\d+)*|[A-Z](?:\.\d+)?)$", line_clean) and idx + 1 < len(lines):
-            combined = f"{line_clean} {lines[idx + 1]}"
-            if _is_section_heading(combined):
-                return combined
+        if re.match(r"^(?:[1-9]|1[0-5](?:\.(?:[1-9]|1[0-5]))*|[A-Z]\.(?:[1-9]|1[0-5]))$", line_clean) and idx + 1 < len(lines):
+            next_line = lines[idx + 1]
+            if next_line.isupper() or next_line.lower() in _KNOWN_SECTIONS:
+                combined = f"{line_clean} {next_line}"
+                if _is_section_heading(combined):
+                    return combined
         if _is_section_heading(line_clean):
             return line_clean
     return current_section
@@ -97,17 +107,22 @@ def load_pdfs_with_metadata(pdf_dir: str, metadata_path: str) -> list[dict]:
     pages_data = []
     for pdf_file in sorted(Path(pdf_dir).glob("*.pdf")):
         filename = pdf_file.name
-        doc_meta = meta_map.get(
-            filename,
-            {
-                "title": pdf_file.stem,
-                "authors": "Unknown",
-                "year": "N/A",
-                "venue": "N/A",
-                "document_type": "Paper",
-                "doi_url": "N/A",
-            },
+        doc_meta = dict(
+            meta_map.get(
+                filename,
+                {
+                    "title": pdf_file.stem,
+                    "authors": "Unknown",
+                    "year": "N/A",
+                    "venue": "N/A",
+                    "document_type": "Paper",
+                    "doi_url": "N/A",
+                },
+            )
         )
+        doc_meta.setdefault("document_id", re.sub(r"[^a-zA-Z0-9_-]+", "_", pdf_file.stem).lower())
+        doc_meta.setdefault("source_url", doc_meta.get("doi_url", "N/A"))
+
         doc = pymupdf.open(pdf_file)
         current_section = "Title / Abstract"
 

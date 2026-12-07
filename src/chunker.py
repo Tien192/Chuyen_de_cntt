@@ -1,9 +1,8 @@
-import re
 import numpy as np
 
 
 def fixed_size_split(text: str, chunk_size: int = 800, overlap: int = 120) -> list[dict]:
-    """Chiến lược 1 (Baseline): Cắt văn bản theo độ dài ký tự cố định kèm vị trí start/end."""
+    """Baseline đối chiếu: Cắt văn bản theo độ dài ký tự cố định kèm vị trí start/end."""
     if chunk_size <= 0:
         raise ValueError("chunk_size phải lớn hơn 0")
     if overlap < 0 or overlap >= chunk_size:
@@ -86,7 +85,7 @@ def recursive_split(
     overlap: int = 120,
     separators: tuple = ("\n\n", "\n", ". ", " ", ""),
 ) -> list[str]:
-    """Chiến lược 2 (Chính): Cắt đệ quy giữ ranh giới đoạn/câu và gắn overlap một lần ở tầng ngoài."""
+    """Chiến lược chính được chọn: Cắt đệ quy giữ ranh giới đoạn/câu và gắn overlap một lần theo ranh giới từ."""
     effective_body = max(100, chunk_size - overlap) if overlap > 0 else chunk_size
     base_chunks = _recursive_split_no_overlap(text, chunk_size=effective_body, separators=separators)
 
@@ -101,87 +100,8 @@ def recursive_split(
     return overlapped
 
 
-def split_sentences(text: str) -> list[str]:
-    """Tách văn bản thành các câu để phục vụ Semantic Chunking."""
-    normalized = re.sub(r"\s+", " ", text).strip()
-    if not normalized:
-        return []
-    sentences = re.split(r"(?<=[.!?])\s+", normalized)
-    return [s.strip() for s in sentences if s.strip()]
-
-
-def semantic_split_pages(
-    pages_data: list[dict],
-    embedder,
-    breakpoint_percentile: int = 80,
-    min_chars: int = 250,
-    max_chars: int = 900,
-) -> list[tuple[dict, list[str]]]:
-    """Chiến lược 3 (Semantic Chunking): Gom câu theo độ tương đồng ngữ nghĩa liên tiếp và ngưỡng percentile."""
-    page_sentences_list = []
-    all_sentences = []
-    page_slices = []
-
-    for page_item in pages_data:
-        sents = split_sentences(page_item["text"])
-        start_idx = len(all_sentences)
-        all_sentences.extend(sents)
-        end_idx = len(all_sentences)
-        page_sentences_list.append((page_item, sents))
-        page_slices.append((start_idx, end_idx))
-
-    if not all_sentences:
-        return [(p, []) for p in pages_data]
-
-    all_embeddings = embedder.encode(
-        all_sentences,
-        batch_size=64,
-        convert_to_numpy=True,
-        normalize_embeddings=True,
-    ).astype("float32")
-
-    results = []
-    for (page_item, sents), (start_idx, end_idx) in zip(page_sentences_list, page_slices):
-        if not sents:
-            results.append((page_item, []))
-            continue
-        if len(sents) == 1:
-            results.append((page_item, [sents[0]]))
-            continue
-
-        page_embs = all_embeddings[start_idx:end_idx]
-        # Embedding đã chuẩn hóa nên tích vô hướng chính là cosine similarity
-        similarities = np.sum(page_embs[:-1] * page_embs[1:], axis=1)
-        distances = 1.0 - similarities
-        distance_threshold = float(np.percentile(distances, breakpoint_percentile))
-
-        page_chunks = []
-        current_sentences = [sents[0]]
-
-        for i, dist in enumerate(distances):
-            next_sentence = sents[i + 1]
-            current_text = " ".join(current_sentences)
-            candidate_text = f"{current_text} {next_sentence}"
-
-            topic_changed = dist > distance_threshold and len(current_text) >= min_chars
-            chunk_too_long = len(candidate_text) > max_chars
-
-            if topic_changed or chunk_too_long:
-                page_chunks.append(current_text)
-                current_sentences = [next_sentence]
-            else:
-                current_sentences.append(next_sentence)
-
-        if current_sentences:
-            page_chunks.append(" ".join(current_sentences))
-
-        results.append((page_item, page_chunks))
-
-    return results
-
-
 def chunk_statistics(chunks: list[dict], strategy_name: str | None = None) -> dict:
-    """Thống kê số lượng và phân bố độ dài ký tự của tập chunk (Buổi 4)."""
+    """Thống kê số lượng và phân bố độ dài ký tự của tập chunk."""
     if not chunks:
         return {
             "Strategy": strategy_name or "N/A",
@@ -202,101 +122,58 @@ def chunk_statistics(chunks: list[dict], strategy_name: str | None = None) -> di
     }
 
 
+def _build_chunk_record(chunk_id: int, text: str, page_item: dict, strategy: str, extra: dict | None = None) -> dict:
+    """Chuẩn hóa schema metadata cho mỗi chunk theo đúng yêu cầu truy vết nguồn (mục 3.2 & 6.1)."""
+    record = {
+        "chunk_id": chunk_id,
+        "text": text,
+        "source": page_item["source"],
+        "page": page_item["page"],
+        "section": page_item["section"],
+        "strategy": strategy,
+        "document_id": page_item.get("document_id", page_item["source"]),
+        "source_url": page_item.get("source_url", page_item.get("doi_url", "N/A")),
+        "title": page_item["title"],
+        "authors": page_item["authors"],
+        "year": page_item["year"],
+        "venue": page_item["venue"],
+        "document_type": page_item["document_type"],
+        "doi_url": page_item["doi_url"],
+    }
+    if extra:
+        record.update(extra)
+    return record
+
+
 def build_chunks(
     pages_data: list[dict],
     strategy: str = "recursive",
     chunk_size: int = 800,
     overlap: int = 120,
-    breakpoint_percentile: int = 80,
-    min_chars: int = 250,
-    max_chars: int = 900,
-    embedder=None,
 ) -> list[dict]:
-    """Tạo danh sách chunk chuẩn hóa metadata và đánh số chunk_id thống nhất cho 3 chiến lược."""
-    if strategy not in ("recursive", "fixed", "semantic"):
-        raise ValueError("Strategy phải là 'recursive', 'fixed' hoặc 'semantic'")
+    """Tạo danh sách chunk chuẩn hóa metadata và đánh số chunk_id thống nhất ('recursive' chính hoặc 'fixed' baseline)."""
+    if strategy not in ("recursive", "fixed"):
+        raise ValueError("Strategy phải là 'recursive' hoặc 'fixed'")
 
     all_chunks = []
     chunk_id = 0
 
-    if strategy == "semantic":
-        if embedder is None:
-            from sentence_transformers import SentenceTransformer
-
-            embedder = SentenceTransformer("sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2")
-        grouped = semantic_split_pages(
-            pages_data,
-            embedder=embedder,
-            breakpoint_percentile=breakpoint_percentile,
-            min_chars=min_chars,
-            max_chars=max_chars,
-        )
-        for page_item, pieces in grouped:
-            for piece in pieces:
-                all_chunks.append(
-                    {
-                        "chunk_id": chunk_id,
-                        "text": piece,
-                        "source": page_item["source"],
-                        "page": page_item["page"],
-                        "section": page_item["section"],
-                        "strategy": "semantic",
-                        "breakpoint_percentile": breakpoint_percentile,
-                        "min_chars": min_chars,
-                        "max_chars": max_chars,
-                        "title": page_item["title"],
-                        "authors": page_item["authors"],
-                        "year": page_item["year"],
-                        "venue": page_item["venue"],
-                        "document_type": page_item["document_type"],
-                        "doi_url": page_item["doi_url"],
-                    }
-                )
-                chunk_id += 1
-        return all_chunks
-
     for page_item in pages_data:
         text = page_item["text"]
         if strategy == "recursive":
-            pieces = recursive_split(text, chunk_size, overlap)
-            for piece in pieces:
-                all_chunks.append(
-                    {
-                        "chunk_id": chunk_id,
-                        "text": piece,
-                        "source": page_item["source"],
-                        "page": page_item["page"],
-                        "section": page_item["section"],
-                        "strategy": "recursive",
-                        "title": page_item["title"],
-                        "authors": page_item["authors"],
-                        "year": page_item["year"],
-                        "venue": page_item["venue"],
-                        "document_type": page_item["document_type"],
-                        "doi_url": page_item["doi_url"],
-                    }
-                )
+            for piece in recursive_split(text, chunk_size, overlap):
+                all_chunks.append(_build_chunk_record(chunk_id, piece, page_item, "recursive"))
                 chunk_id += 1
         else:
-            fixed_pieces = fixed_size_split(text, chunk_size, overlap)
-            for item in fixed_pieces:
+            for item in fixed_size_split(text, chunk_size, overlap):
                 all_chunks.append(
-                    {
-                        "chunk_id": chunk_id,
-                        "text": item["text"],
-                        "source": page_item["source"],
-                        "page": page_item["page"],
-                        "section": page_item["section"],
-                        "strategy": "fixed",
-                        "start_char": item["start_char"],
-                        "end_char": item["end_char"],
-                        "title": page_item["title"],
-                        "authors": page_item["authors"],
-                        "year": page_item["year"],
-                        "venue": page_item["venue"],
-                        "document_type": page_item["document_type"],
-                        "doi_url": page_item["doi_url"],
-                    }
+                    _build_chunk_record(
+                        chunk_id,
+                        item["text"],
+                        page_item,
+                        "fixed",
+                        {"start_char": item["start_char"], "end_char": item["end_char"]},
+                    )
                 )
                 chunk_id += 1
 
