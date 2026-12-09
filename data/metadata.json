@@ -30,5 +30,21 @@
     "venue": "arXiv",
     "document_type": "Paper",
     "doi_url": "https://arxiv.org/"
+  },
+  "Buoi3_ChuyenDeCNTT.pdf": {
+    "title": "Buoi3_ChuyenDeCNTT",
+    "authors": "TS. Bùi Ngọc Dũng",
+    "year": "2026",
+    "venue": "Bài giảng Cao học",
+    "document_type": "Paper",
+    "doi_url": ""
+  },
+  "Buoi4_ChuyenDeCNTT.pdf": {
+    "title": "Buoi4_ChuyenDeCNTT",
+    "authors": "TS. Bùi Ngọc Dũng",
+    "year": "2026",
+    "venue": "Bài giảng Cao học",
+    "document_type": "Paper",
+    "doi_url": ""
   }
 }

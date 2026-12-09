@@ -3,8 +3,11 @@
 Ứng dụng **Retrieval-Augmented Generation (RAG)** hỗ trợ đọc, tìm kiếm, so sánh và tổng hợp thông tin từ nhiều bài báo / tài liệu nghiên cứu PDF, kèm trích dẫn nguồn (`Authors`, `Year`, `Section`, `Trang`) và bảng đối chiếu tài liệu tham khảo.
 
 Dự án áp dụng chuẩn **1 chiến lược Chunking chính** (**Recursive Chunking**, đối chiếu với baseline **Fixed-size**) và **Phương án 2 – Hybrid Search** (`BM25 + FAISS + RRF`):
+
 - **Chunking**: Chọn **Recursive Chunking** (`chunk_size=800`, `overlap=120`) vì giữ ranh giới đoạn/câu tự nhiên của bài báo khoa học, đạt hiệu quả cao hơn baseline Fixed-size (`Precision@3`, `Recall@3`, `Hit@3`, `MRR`, `nDCG@3`) và tốc độ lập chỉ mục nhanh.
+
 - **Hybrid Retrieval**: Kết hợp Keyword Search (`BM25Okapi`) và Semantic Search (`FAISS IndexFlatIP`) trên cùng tập chunk và cùng `chunk_id`, hợp nhất bằng **Reciprocal Rank Fusion (RRF, $k=60$)**.
+
 - **Generation & Evaluation**: Prompting ép bám ngữ cảnh, gắn citation tường minh, hỗ trợ đối chiếu RAG vs No-RAG và đánh giá `Citation Correctness`.
 
 ---
